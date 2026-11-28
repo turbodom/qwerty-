@@ -224,6 +224,9 @@ export const ru = {
   "hero.stat.luck": "Удача",
   "hero.stat.morale": "Боевой дух",
   "hero.stat.move": "Шаги сегодня",
+  "hero.stat.mana": "Мана",
+  "hero.portal": "Возврат в город ({cost} маны)",
+  "hero.portalHint": "Герой мгновенно вернётся в ближайший свой замок. Тратит все шаги на сегодня.",
   "hero.stat.spd": "Скорость отрядов",
   "splash.loading": "Загрузка мира",
   "tip.1": "Пустошь не прощает ошибок. Берегите армию: выжившие отряды переходят в следующий бой.",
@@ -414,6 +417,8 @@ export const ru = {
   "spell.curse": "{name}: враг бьёт на 30% слабее до конца боя",
   "spell.needs": "нужна {building}",
   "spell.used": "В этом раунде уже колдовали.",
+  "spell.mana": "Мана: {mana} из {max}",
+  "spell.cost": "{cost} маны",
   "spell.noHero": "В этом бою у вас нет героя.",
 
   "shop.title": "Лавка",

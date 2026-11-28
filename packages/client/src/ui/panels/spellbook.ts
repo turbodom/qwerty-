@@ -1,4 +1,4 @@
-import { SPELL_IDS, SPELLS, healAmount, heroBoltDamage, heroFireballDamage } from "@korony/shared";
+import { SPELL_IDS, SPELLS, healAmount, heroBoltDamage, heroFireballDamage, manaFor } from "@korony/shared";
 import type { ActiveBattle, Seat, SpellId } from "@korony/shared";
 import { t } from "../../i18n";
 import { buildingName, spellName } from "../../i18n/catalog";
@@ -17,6 +17,8 @@ export function spellbookPanel(ab: ActiveBattle, side: Seat, onPick: (spell: Spe
     }
     const used = ab.battle.spellUsed[side];
     if (used) body.append(h("p", { class: "fx" }, t("spell.used")));
+    const mana = hero.mana;
+    if (mana !== undefined) body.append(h("p", { class: "fx", testid: "spell-mana" }, t("spell.mana", { mana, max: manaFor(hero.stats.pow ?? 0) })));
     const box = h("div", { class: "choice" });
     for (const id of SPELL_IDS) {
       const def = SPELLS[id];
@@ -35,7 +37,7 @@ export function spellbookPanel(ab: ActiveBattle, side: Seat, onPick: (spell: Spe
           {
             class: "btn ghost with-icon",
             testid: `spell-${id}`,
-            disabled: !known || used,
+            disabled: !known || used || (mana !== undefined && mana < def.cost),
             onClick: () => {
               app.closePanel();
               onPick(id);
@@ -46,6 +48,7 @@ export function spellbookPanel(ab: ActiveBattle, side: Seat, onPick: (spell: Spe
             "span",
             null,
             label,
+            mana !== undefined ? h("span", { class: "sub-label" }, t("spell.cost", { cost: def.cost })) : null,
             !known && req ? h("span", { class: "sub-label" }, t("spell.needs", { building: buildingName(req) })) : null,
           ),
         ),

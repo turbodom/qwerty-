@@ -226,6 +226,9 @@ export const en: Record<I18nKey, string> = {
   "hero.stat.luck": "Luck",
   "hero.stat.morale": "Morale",
   "hero.stat.move": "Steps today",
+  "hero.stat.mana": "Mana",
+  "hero.portal": "Town Portal ({cost} mana)",
+  "hero.portalHint": "The hero returns to the nearest own castle at once. Uses all of today's steps.",
   "hero.stat.spd": "Troop speed",
   "splash.loading": "Loading the world",
   "tip.1": "The wasteland does not forgive mistakes. Keep your army alive: surviving troops carry on to the next battle.",
@@ -416,6 +419,8 @@ export const en: Record<I18nKey, string> = {
   "spell.curse": "{name}: the enemy deals 30% less damage until the battle ends",
   "spell.needs": "requires {building}",
   "spell.used": "A spell was already cast this round.",
+  "spell.mana": "Mana: {mana} of {max}",
+  "spell.cost": "{cost} mana",
   "spell.noHero": "You have no hero in this battle.",
 
   "shop.title": "Shop",

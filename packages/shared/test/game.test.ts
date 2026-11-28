@@ -5,7 +5,7 @@ import type {
 import {
   ARTIFACT_IDS, BUILDING_IDS, SKILLS, SKILL_IDS, SLOTS, START_GROWTH, UNIT_IDS,
   activeStack, applyAction, battleOf, chooseAiBattleAction, createGame, createRng, eventsForPlayer, forceEndDay,
-  getPlayer, heroCastle, heroSpells, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
+  getPlayer, heroCastle, heroMana, heroSpells, maxMana, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
   playerView, reveal,
 } from "../src";
 
@@ -611,6 +611,38 @@ describe("castle economy and hero screen", () => {
     expect(heroSpells(s, s.heroes["h0"]!)).not.toContain("fireball");
     must(s, "p0", { type: "build", building: "mageTower" });
     expect(heroSpells(s, s.heroes["h0"]!)).toEqual(["bolt", "heal", "haste", "fireball", "stoneskin", "curse"]);
+  });
+
+  it("mana: spent in battle, a quarter back each morning, all of it in the castle", () => {
+    const s = newGame(42, [HUMAN, HUMAN1]);
+    const h = s.heroes["h0"]!;
+    expect(heroMana(h)).toBe(maxMana(h));
+    expect(maxMana(h)).toBe(20);
+    h.mana = 4;
+    teleport(s, "h0", 8, 8);
+    must(s, "p0", { type: "endDay" });
+    must(s, "p1", { type: "endDay" });
+    expect(h.mana).toBe(9);
+    teleport(s, "h0", 2, 14);
+    must(s, "p0", { type: "endDay" });
+    must(s, "p1", { type: "endDay" });
+    expect(h.mana).toBe(20);
+  });
+
+  it("town portal takes the hero home for 15 mana and all movement, with a mage guild", () => {
+    const s = newGame(42, [HUMAN, HUMAN1]);
+    const p = player(s, "p0");
+    const h = s.heroes["h0"]!;
+    teleport(s, "h0", 8, 8);
+    expectRejected(s, "p0", { type: "townPortal" }, /Гильдия магов/);
+    p.built.mageGuild = true;
+    h.mana = 10;
+    expectRejected(s, "p0", { type: "townPortal" }, /маны/);
+    h.mana = 20;
+    must(s, "p0", { type: "townPortal" });
+    expect({ x: h.x, y: h.y }).toEqual({ x: 2, y: 14 });
+    expect(h.mana).toBe(5);
+    expect(h.mp).toBe(0);
   });
 
   it("the griffin tower opens griffins right away and every week", () => {

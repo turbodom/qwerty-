@@ -99,6 +99,7 @@ export function isGameAction(x: unknown): x is GameAction {
     case "endDay":
     case "autoBattle":
     case "hireHero":
+    case "townPortal":
       return hasKeys(x, ["type"]);
     case "selectHero":
       return hasKeys(x, ["type", "hero"]) && typeof x["hero"] === "string" && x["hero"].length > 0 && x["hero"].length <= 32;

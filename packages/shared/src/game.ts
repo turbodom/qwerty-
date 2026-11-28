@@ -23,13 +23,13 @@ import type { WeekEventId } from "./data/sites";
 import type { SkillId } from "./data/skills";
 import { SKILLS, SKILL_IDS, expToNext } from "./data/skills";
 import type { SpellId } from "./data/spells";
-import { SPELLS, SPELL_IDS } from "./data/spells";
+import { MANA_REGEN, SPELLS, SPELL_IDS, TOWN_PORTAL_COST } from "./data/spells";
 import { baseStats } from "./data/stats";
 import type { UnitId } from "./data/units";
 import { UNITS, UPGRADES } from "./data/units";
 import { mapStart } from "./maps";
 import { resolveMap } from "./mapgen";
-import { effectiveStats, equip, maxMovement, mergeArmy, pickUp, unequip } from "./hero";
+import { effectiveStats, equip, heroMana, maxMana, maxMovement, mergeArmy, pickUp, unequip } from "./hero";
 import {
   emptyExplored, findPath, getPlayer, guardOf, heroAt, heroesOf, income, isExplored, objectAt, ownedCastles, playerHeroIds,
   resourceIncome, resourceOf, reveal, revealAll, terrainOk,
@@ -142,7 +142,7 @@ export function heroSpells(state: GameState, hero: Hero): SpellId[] {
 
 function battleHero(state: GameState, hero: Hero | null): BattleHero | null {
   if (!hero) return null;
-  return { heroId: hero.id, name: hero.name, stats: effectiveStats(hero), spells: heroSpells(state, hero) };
+  return { heroId: hero.id, name: hero.name, stats: effectiveStats(hero), spells: heroSpells(state, hero), mana: heroMana(hero) };
 }
 
 function objectInBattle(state: GameState, objectId: string): boolean {
@@ -525,7 +525,10 @@ function finishBattle(ctx: Ctx, ab: ActiveBattle): void {
   });
   ([0, 1] as const).forEach((s) => {
     const h = heroes[s];
-    if (h) h.army = battleSurvivors(b, s);
+    if (!h) return;
+    h.army = battleSurvivors(b, s);
+    const mana = b.heroes[s]?.mana;
+    if (mana !== undefined) h.mana = Math.max(0, mana);
   });
   const winnerHero = heroes[w];
   const loserHero = heroes[l];
@@ -658,6 +661,14 @@ function arrive(ctx: Ctx, p: PlayerState, hero: Hero): boolean {
   }
 }
 
+/** Morning mana: all of it in an own castle, otherwise MANA_REGEN of the pool (at least 2). */
+function restoreMana(state: GameState, h: Hero): void {
+  const max = maxMana(h);
+  const o = objectAt(state, h.x, h.y);
+  const home = !!o && o.kind === "castle" && o.owner === h.owner;
+  h.mana = home ? max : Math.min(max, heroMana(h) + Math.max(2, Math.round(max * MANA_REGEN)));
+}
+
 /** A shrine, a well or a mercenary camp. */
 function visitSite(ctx: Ctx, p: PlayerState, hero: Hero, o: MapObject): void {
   const { state } = ctx;
@@ -679,7 +690,8 @@ function visitSite(ctx: Ctx, p: PlayerState, hero: Hero, o: MapObject): void {
       }
       visits[hero.id] = state.day;
       hero.mp += WELL_MP;
-      toast(ctx, `Колодец: +${WELL_MP} шага`, p.id);
+      hero.mana = maxMana(hero);
+      toast(ctx, `Колодец: +${WELL_MP} шага, мана восстановлена`, p.id);
       return;
     case "camp": {
       const st = campStack(p.faction);
@@ -834,7 +846,11 @@ function endOfDay(ctx: Ctx): void {
   for (const p of state.players) {
     p.builtToday = false;
     p.endedDay = false;
-    for (const h of heroesOf(state, p)) if (h.alive) h.mp = maxMovement(h);
+    for (const h of heroesOf(state, p)) {
+      if (!h.alive) continue;
+      h.mp = maxMovement(h);
+      restoreMana(state, h);
+    }
   }
   ctx.events.push({ type: "newDay", day: state.day });
   pushLog(state, `Неделя ${weekOf(state.day)}, день ${((state.day - 1) % DAYS_PER_WEEK) + 1}`);
@@ -982,6 +998,30 @@ const actHireHero: Handler = (ctx, p) => {
   const hero = newHero(state, p, at);
   reveal(state, p.id);
   toast(ctx, `В таверне нанят герой ${hero.name}. Он ждёт у замка.`, p.id);
+  return null;
+};
+
+/** Adventure spell: the hero steps into the nearest own castle that has no other hero, for TOWN_PORTAL_COST mana and all movement. */
+const actTownPortal: Handler = (ctx, p) => {
+  const { state } = ctx;
+  const err = mapGuard(state, p);
+  if (err) return err;
+  const hero = state.heroes[p.heroId] as Hero;
+  if (!p.built.mageGuild) return `Нужна постройка: ${BUILDINGS.mageGuild.name}`;
+  if (heroMana(hero) < TOWN_PORTAL_COST) return "Не хватает маны";
+  if (hero.mp <= 0) return "У героя не осталось шагов";
+  const free = ownedCastles(state, p.id)
+    .filter((o) => !(o.x === hero.x && o.y === hero.y))
+    .filter((o) => !Object.values(state.heroes).some((h) => h.alive && h.id !== hero.id && h.x === o.x && h.y === o.y))
+    .sort((a, b) => Math.abs(a.x - hero.x) + Math.abs(a.y - hero.y) - (Math.abs(b.x - hero.x) + Math.abs(b.y - hero.y)));
+  const target = free[0];
+  if (!target) return "Нет свободного замка, куда можно вернуться";
+  hero.mana = heroMana(hero) - TOWN_PORTAL_COST;
+  hero.x = target.x;
+  hero.y = target.y;
+  hero.mp = 0;
+  reveal(state, p.id);
+  toast(ctx, `${hero.name} вернулся в замок`, p.id);
   return null;
 };
 
@@ -1133,6 +1173,7 @@ function handlerFor(action: GameAction): Handler {
     case "battle": return actBattle(action.action);
     case "autoBattle": return actAutoBattle;
     case "hireHero": return actHireHero;
+    case "townPortal": return actTownPortal;
     case "selectHero": return actSelectHero(action.hero);
   }
 }
