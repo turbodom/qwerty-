@@ -7,7 +7,7 @@ import { STORAGE_KEYS, readJson, writeJson } from "./storage";
 
 export type SfxName =
   | "hit" | "shoot" | "bolt" | "heal" | "coin" | "step" | "click" | "build" | "level" | "win" | "lose" | "death"
-  | "reward" | "error";
+  | "reward" | "error" | "fire" | "stone" | "curse";
 
 interface AudioPrefs {
   snd: boolean;
@@ -182,6 +182,24 @@ export function sfx(n: SfxName): void {
         for (let i = 0; i < 7; i++) noise({ dur: 0.03, vol: 0.35, type: "highpass", freq: 2500 + Math.random() * 3000, delay: i * 0.035 + Math.random() * 0.02 });
         noise({ dur: 0.9, vol: 0.4, type: "lowpass", freq: 400, freq2: 60, delay: 0.08, attack: 0.03 });
         tone(55, 0.7, "sine", 0.3, 30, 0.05);
+        break;
+      case "fire":
+        // rushing whoosh, then a deep explosion with a crackling tail
+        noise({ dur: 0.35, vol: 0.25, type: "bandpass", freq: 500, freq2: 2400, q: 0.8, attack: 0.2 });
+        thump(0.9, 0.3);
+        noise({ dur: 1.0, vol: 0.45, type: "lowpass", freq: 900, freq2: 80, delay: 0.3, attack: 0.01 });
+        for (let i = 0; i < 5; i++) noise({ dur: 0.04, vol: 0.18, type: "highpass", freq: 3000, delay: 0.45 + i * 0.08 + Math.random() * 0.05 });
+        break;
+      case "stone":
+        // gritty grinding settling into a dull knock
+        noise({ dur: 0.45, vol: 0.22, type: "bandpass", freq: 300, freq2: 900, q: 3, attack: 0.05 });
+        thump(0.4, 0.35);
+        break;
+      case "curse":
+        // low wavering drone with a hiss
+        tone(110, 0.8, "sawtooth", 0.06, 92, 0, 0.2);
+        tone(116, 0.8, "sawtooth", 0.05, 88, 0.05, 0.2);
+        noise({ dur: 0.7, vol: 0.1, type: "bandpass", freq: 1800, freq2: 400, q: 2, attack: 0.2 });
         break;
       case "heal":
         noise({ dur: 0.5, vol: 0.12, type: "bandpass", freq: 600, freq2: 3200, q: 2, attack: 0.15 });
