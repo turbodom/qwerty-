@@ -16,7 +16,7 @@ export type Pic = CanvasImageSource & { width: number; height: number };
 /** File names (without extension) that BootScene loads into Phaser. */
 export const SCENE_ART: readonly string[] = [
   "base-player", "base-enemy", "hero-player", "hero-enemy", "mine", "chest", "battle-bg", "battle-bg-toxic", "battle-bg-forest", "battle-bg-fort",
-  "rock1", "rock2",
+  "rock1", "rock2", "mine-gold", "mine-crystal", "site-shrine", "site-well", "site-camp", "site-camp-empty",
 ];
 
 /** Draws `pic` scaled to fit maxW x maxH, centred on cx with its bottom edge at `bottom`. */
@@ -92,6 +92,11 @@ export function paintMine(pic: Pic, color: string | null, scale: number): Baked 
     fit(ctx, pic, 0, 16, 40, 40);
     if (color) pennant(ctx, 14, -8, 18, color);
   });
+}
+
+/** Map site (shrine, well, mercenary camp) in the same footprint as the drawn fallback. */
+export function paintSite(pic: Pic, scale: number): Baked {
+  return bake({ x0: -20, y0: -28, x1: 20, y1: 16 }, scale, (ctx) => fit(ctx, pic, 0, 15, 40, 42));
 }
 
 export function paintChest(pic: Pic, scale: number): Baked {

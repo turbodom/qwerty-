@@ -1,7 +1,8 @@
 import Phaser from "phaser";
 import { ARTIFACT_IDS, MAPS, UNIT_IDS } from "@korony/shared";
+import type { ResourceId } from "@korony/shared";
 import {
-  SCENE_ART, artUrl, mapArtName, paintArtifact, paintBattleBg, paintCastle, paintChest, paintHero, paintMine, paintRock, paintUnit,
+  SCENE_ART, artUrl, mapArtName, paintArtifact, paintBattleBg, paintCastle, paintChest, paintHero, paintMine, paintRock, paintSite, paintUnit,
   unitArtName,
 } from "../gfx/art";
 import type { Pic } from "../gfx/art";
@@ -75,7 +76,8 @@ export class BootScene extends Phaser.Scene {
 
     // castles and heroes per owner colour and banner, mines per owner, chest, artifacts
     // red is seat 1, the enemy side
-    const mine = this.pic("mine");
+    // the original mine picture is the scrap-metal works; gold and crystal mines have their own
+    const mines = { gold: this.pic("mine-gold"), metal: this.pic("mine"), crystal: this.pic("mine-crystal") };
     const chest = this.pic("chest");
     for (const c of COLOR_KEYS) {
       const castle = this.pic(c === "red" ? "base-enemy" : "base-player");
@@ -85,11 +87,17 @@ export class BootScene extends Phaser.Scene {
         this.add1(castleKey(c, b), castle ? paintCastle(castle, colorHex(c), flag, MAP_K) : bakeCastle(c, b, MAP_K));
         this.add1(heroKey(c, b), hero ? paintHero(hero, colorHex(c), flag, MAP_K) : bakeHero(c, b, MAP_K));
       }
-      this.add1(mineKey(c), mine ? paintMine(mine, colorHex(c), MAP_K) : bakeMine(c, MAP_K));
     }
-    this.add1(mineKey(null), mine ? paintMine(mine, null, MAP_K) : bakeMine(null, MAP_K));
+    for (const [res, mine] of Object.entries(mines) as [ResourceId | "gold", Pic | null][]) {
+      const r = res === "gold" ? undefined : res;
+      for (const c of COLOR_KEYS) this.add1(mineKey(c, r), mine ? paintMine(mine, colorHex(c), MAP_K) : bakeMine(c, MAP_K));
+      this.add1(mineKey(null, r), mine ? paintMine(mine, null, MAP_K) : bakeMine(null, MAP_K));
+    }
     this.add1(TEX.chest, chest ? paintChest(chest, MAP_K) : bakeChest(MAP_K));
-    for (const k of ["shrine", "well", "camp", "campEmpty"] as const) this.add1(TEX[k], bakeSite(k, MAP_K));
+    for (const k of ["shrine", "well", "camp", "campEmpty"] as const) {
+      const site = this.pic(k === "campEmpty" ? "site-camp-empty" : `site-${k}`);
+      this.add1(TEX[k], site ? paintSite(site, MAP_K) : bakeSite(k, MAP_K));
+    }
     for (const id of ARTIFACT_IDS) {
       const art = this.pic(`art-${id}`);
       this.add1(artKey(id), art ? paintArtifact(art, MAP_K) : bakeArt(id, MAP_K));

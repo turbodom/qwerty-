@@ -1,5 +1,5 @@
 /** Texture keys and geometry shared by BootScene (which bakes textures) and the scenes that use them. */
-import type { ArtifactId, UnitId } from "@korony/shared";
+import type { ArtifactId, ResourceId, UnitId } from "@korony/shared";
 import type { TerrainChar } from "./draw";
 
 /** Map tile size in world units. */
@@ -78,8 +78,9 @@ export function heroKey(color: ColorKey, banner?: string): string {
   return `hero-${color}-${bannerPart(banner)}`;
 }
 
-export function mineKey(color: ColorKey | null): string {
-  return `mine-${color ?? "free"}`;
+/** Mine texture per owner colour and what it yields (gold when absent). */
+export function mineKey(color: ColorKey | null, res?: ResourceId): string {
+  return `mine-${res ?? "gold"}-${color ?? "free"}`;
 }
 
 export function artKey(id: ArtifactId): string {

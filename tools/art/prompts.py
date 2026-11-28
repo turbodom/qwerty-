@@ -17,6 +17,12 @@ city("city-enemy-0", "Isometric aerial view of a tiny raider camp in a post-apoc
 a("base-player", "A fortified survivor base: compound walled with concrete blocks, sandbags and scrap metal sheets, a tall wooden watchtower, container buildings with blue tarps, a small greenhouse, a radio mast, a flag pole with a plain white flag, warm lights.")
 a("base-enemy", "A menacing raider mutant fortress: jagged walls of rusted scrap metal and spikes, a dark tower with red warning lights, burning barrels, toxic green smoke, skulls on poles.")
 a("mine", "A scrap and metal mining outpost at a rocky cliff: rusty conveyor, mine shaft entrance with wooden supports, piles of metal ore, fuel barrels, a small crane.")
+a("mine-gold", "A fortified gold prospecting site: an open pit with glittering gold ore veins, a rusty ore cart on rails, a wooden headframe tower, a small generator and gold nuggets in crates.")
+a("mine-crystal", "A crystal quarry in a rocky outcrop: large glowing cyan-blue crystals growing out of cracked rock, a small drilling rig, crates of cut crystals with a soft blue glow, cables and a work lamp.")
+a("site-shrine", "A ruined roadside shrine of survivors: a weathered concrete obelisk with a golden crown symbol, candles, old photos, prayer ribbons and flowers, a soft warm golden glow.")
+a("site-well", "A survivor water well: a stone well with a rusty hand pump and a wooden roof, water barrels, a bucket, a small hand-painted sign with a water drop, clear water glinting.")
+a("site-camp", "A mercenary camp: a large military canvas tent, a campfire with a cooking pot, weapon racks with rifles, ammo crates and a tattered mercenary banner on a pole.")
+a("site-camp-empty", "An abandoned mercenary camp: a collapsed torn canvas tent, a cold extinguished campfire with ash, empty overturned crates and a fallen banner pole.")
 a("chest", "A military supply cache: an open olive-green ammo crate full of gold coins and ammunition, canned food and a jerrycan next to it.")
 a("hero-player", "A survivor squad leader, a woman in tactical gear with a blue scarf, riding an armored off-road motorcycle with saddlebags, facing right.")
 a("hero-enemy", "A raider warlord in a spiked leather armor and gas mask, riding a rusty armored war buggy with spikes and a red flag, facing right.")
@@ -31,6 +37,9 @@ U = {
  "skeleton": "a feral ghoul mutant, emaciated grey skin, torn clothes, rusty pipe weapon, hunched",
  "ghost": "a translucent pale blue anomaly wraith made of glowing radioactive mist, humanoid, floating, glowing eyes",
  "lich": "a psionic mutant in a tattered dark hooded robe with a gas mask, glowing green energy orb in hand, purple veins",
+ "skeletonWarrior": "an armored ghoul brute mutant, grey rotting skin, wearing rusty scrap-metal plates and a riot helmet, holding a heavy rebar club and a car-door shield, hunched and menacing",
+ "spectre": "a dark violet anomaly wraith made of swirling radioactive mist and red glowing veins, humanoid with long clawed arms, floating, burning red eyes, draining tendrils of energy",
+ "archLich": "a towering psionic overlord mutant in a tattered black and crimson hooded robe with a cracked gas mask and a crown of rusted wires, both hands raised casting a large crackling green psionic sphere, purple veins",
  "wolf": "a large mutated grey wolf with patches of bare skin, scars, glowing eyes, snarling",
 }
 for k, v in U.items(): a("unit-" + k, "Photorealistic character sprite: " + v + ".", "unit")
