@@ -197,6 +197,8 @@ export const ru = {
   "battle.luck": "Удача!",
   "battle.morale": "Мораль!",
   "battle.haste": "Ускорение",
+  "battle.stoneskin": "Каменная кожа",
+  "battle.curse": "Проклятие",
   "battle.waiting": "Ждём ответа сервера…",
 
   "hero.title": "{name}, уровень {level}",
@@ -407,6 +409,9 @@ export const ru = {
   "spell.bolt": "{name}: {dmg} урона врагу",
   "spell.heal": "{name}: +{hp} здоровья своему отряду, поднимает павших",
   "spell.haste": "{name}: +2 к скорости своему отряду до конца раунда",
+  "spell.fireball": "{name}: {dmg} урона врагу и всем врагам рядом с ним",
+  "spell.stoneskin": "{name}: +3 к защите своему отряду до конца боя",
+  "spell.curse": "{name}: враг бьёт на 30% слабее до конца боя",
   "spell.needs": "нужна {building}",
   "spell.used": "В этом раунде уже колдовали.",
   "spell.noHero": "В этом бою у вас нет героя.",

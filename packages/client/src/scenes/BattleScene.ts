@@ -42,6 +42,8 @@ interface StackView {
   count: Phaser.GameObjects.Text;
   defend: Phaser.GameObjects.Rectangle;
   haste: Phaser.GameObjects.Triangle;
+  stoneskin: Phaser.GameObjects.Rectangle;
+  curse: Phaser.GameObjects.Arc;
 }
 
 export interface BattleSceneData {
@@ -365,7 +367,9 @@ export class BattleScene extends Phaser.Scene {
       .setOrigin(0.5);
     const defend = this.add.rectangle(-26 * K, 19 * K, 8 * K, 10 * K, 0xd9a946).setVisible(s.defending);
     const haste = this.add.triangle(-26 * K, -18 * K, 0, 0, 8 * K, 0, 4 * K, 8 * K, 0x7fd1ff).setVisible(s.haste);
-    container.add([icon, flash, badge, count, defend, haste]);
+    const stoneskin = this.add.rectangle(-26 * K, 6 * K, 8 * K, 8 * K, 0xb8b0a0).setStrokeStyle(1, 0x000000).setVisible(!!s.stoneskin);
+    const curse = this.add.circle(-26 * K, -6 * K, 4.5 * K, 0xb25ee0).setStrokeStyle(1, 0x000000).setVisible(!!s.cursed);
+    container.add([icon, flash, badge, count, defend, haste, stoneskin, curse]);
     // idle breathing so the field never looks frozen
     if (!reducedMotion()) {
       this.tweens.add({
@@ -378,7 +382,7 @@ export class BattleScene extends Phaser.Scene {
         ease: "Sine.easeInOut",
       });
     }
-    return { container, icon, flash, count, defend, haste };
+    return { container, icon, flash, count, defend, haste, stoneskin, curse };
   }
 
   /** Puts every stack exactly where the model says (after animations). */
@@ -402,6 +406,8 @@ export class BattleScene extends Phaser.Scene {
       v.count.setText(String(s.count));
       v.defend.setVisible(s.defending);
       v.haste.setVisible(s.haste);
+      v.stoneskin.setVisible(!!s.stoneskin);
+      v.curse.setVisible(!!s.cursed);
     }
     this.acting = this.model.active;
     this.placeActiveMark();
@@ -924,6 +930,12 @@ export class BattleScene extends Phaser.Scene {
         } else if (ev.source === "splash") {
           const p = this.stackPos(ev.stack);
           if (p) this.impact(ev.stack, p[0], p[1] - 30 * K, 0x9dff6a);
+        } else if (ev.fire) {
+          sfx("bolt");
+          const p = this.stackPos(ev.stack);
+          if (p) this.impact(ev.stack, p[0], p[1] - 40 * K, 0xff7a2a);
+          this.shake(0.006);
+          await this.wait(120 * sp);
         } else {
           sfx("bolt");
           this.bolt(ev.stack);
@@ -956,6 +968,23 @@ export class BattleScene extends Phaser.Scene {
         this.stacks.get(ev.stack)?.haste.setVisible(true);
         sfx("heal");
         this.floatText(ev.stack, t("battle.haste"), "#7fd1ff");
+        await this.wait(260 * sp);
+        break;
+      }
+      case "buff": {
+        const st = getStack(this.model, ev.stack);
+        const v = this.stacks.get(ev.stack);
+        if (ev.spell === "stoneskin") {
+          if (st) st.stoneskin = true;
+          v?.stoneskin.setVisible(true);
+          sfx("heal");
+          this.floatText(ev.stack, t("battle.stoneskin"), "#d8d0c0");
+        } else {
+          if (st) st.cursed = true;
+          v?.curse.setVisible(true);
+          sfx("heal");
+          this.floatText(ev.stack, t("battle.curse"), "#c98cf0");
+        }
         await this.wait(260 * sp);
         break;
       }

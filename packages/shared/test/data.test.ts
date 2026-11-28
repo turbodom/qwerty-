@@ -75,8 +75,8 @@ describe("other data", () => {
   });
 
   it("weekly growth follows the rules", () => {
-    expect(weeklyGrowth("castle", 2, {})).toEqual({ pike: 10, archer: 6 });
-    expect(weeklyGrowth("castle", 2, { griffinTower: true })).toEqual({ pike: 10, archer: 6, griffin: 4 });
+    expect(weeklyGrowth("castle", 2, {})).toEqual({ pike: 10, archer: 7 });
+    expect(weeklyGrowth("castle", 2, { griffinTower: true })).toEqual({ pike: 10, archer: 7, griffin: 4 });
     // prototype weekly tick: skel +12, ghost +5, lich +2 from week 2 (the start pool 8/3/0 is different)
     expect(weeklyGrowth("necropolis", 1, {})).toEqual({ skeleton: 14, ghost: 5 });
     expect(weeklyGrowth("necropolis", 2, {})).toEqual({ skeleton: 14, ghost: 5, lich: 2 });

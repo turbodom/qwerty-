@@ -170,6 +170,10 @@ export interface BattleStack {
   defending: boolean;
   haste: boolean;
   moraled: boolean;
+  /** Stone skin: +STONESKIN_DEF defence until the battle ends. */
+  stoneskin?: boolean;
+  /** Curse: deals CURSE_DMG of its damage until the battle ends. */
+  cursed?: boolean;
 }
 
 export interface BattleHero { heroId: string; name: string; stats: Record<StatKey, number>; spells: SpellId[] }
@@ -211,9 +215,10 @@ export type DamageSource = "melee" | "shot" | "retaliation" | "splash" | "spell"
 
 export type BattleEvent =
   | { type: "move"; stack: number; to: Hex }
-  | { type: "damage"; stack: number; amount: number; killed: number; lucky?: boolean; source: DamageSource }
+  | { type: "damage"; stack: number; amount: number; killed: number; lucky?: boolean; source: DamageSource; fire?: boolean }
   | { type: "heal"; stack: number; revived: number }
   | { type: "haste"; stack: number }
+  | { type: "buff"; stack: number; spell: "stoneskin" | "curse" }
   | { type: "morale"; stack: number }
   | { type: "death"; stack: number }
   | { type: "turn"; stack: number }

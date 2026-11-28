@@ -64,7 +64,7 @@ describe("isClientMessage", () => {
       ok({ type: "battle", action: { type: "attack" } }),
       ok({ type: "battle", action: { type: "attack", target: 1, from: [1, "a"] } }),
       ok({ type: "battle", action: { type: "shoot", target: -3 } }),
-      ok({ type: "battle", action: { type: "cast", spell: "fireball", target: 1 } }),
+      ok({ type: "battle", action: { type: "cast", spell: "meteor", target: 1 } }),
       ok({ type: "battle", action: { type: "cast", spell: "heal" } }),
       ok({ type: "battle", action: { type: "defend", target: 1 } }),
       ok({ type: "battle", action: { type: "endDay" } }),

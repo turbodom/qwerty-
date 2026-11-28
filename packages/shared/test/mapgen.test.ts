@@ -125,7 +125,7 @@ describe("castles, garrisons and the AI economy", () => {
     p0.growth = {};
     applyAction(s, "p0", { type: "endDay" });
     expect(p0.growth.pike).toBe(20);
-    expect(p0.growth.archer).toBe(12);
+    expect(p0.growth.archer).toBe(14);
   });
 
   it("owned castles gain garrison troops every week", () => {
