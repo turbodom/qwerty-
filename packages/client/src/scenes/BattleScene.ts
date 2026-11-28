@@ -115,6 +115,8 @@ export class BattleScene extends Phaser.Scene {
   private speed = 1;
   /** Stack hit by the last melee attack or shot: it is the one that retaliates. */
   private lastTarget: number | null = null;
+  /** The current fireball already fell on its target (its splash hits on neighbours follow). */
+  private fireLanded = false;
 
   constructor() {
     super("BattleScene");
@@ -204,6 +206,7 @@ export class BattleScene extends Phaser.Scene {
     this.speed = evs.length > 40 ? 0.4 : evs.length > 16 ? 0.65 : 1;
     for (const ev of evs) {
       if (!this.sys.isActive()) return;
+      if (ev.type !== "damage" || !ev.fire) this.fireLanded = false;
       await this.animate(ev);
     }
     const ab = this.findBattle(view);
@@ -856,6 +859,103 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  /** A burning projectile drops from the upper edge onto the stack, trailing smoke. */
+  private async fireballFall(toId: number, ms: number): Promise<void> {
+    const p = this.stackPos(toId);
+    if (!p || reducedMotion()) return;
+    const [x, y] = p;
+    const tx = x;
+    const ty = y - 30 * K;
+    const ball = this.add.image(tx - 160 * K, -40 * K, TEX.spark).setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setScale(3.2).setDepth(780);
+    const core = this.add.image(ball.x, ball.y, TEX.spark).setTint(0xfff0c0).setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setDepth(781);
+    const trail = this.time.addEvent({
+      delay: 30,
+      loop: true,
+      callback: () => this.puff(ball.x, ball.y, 0x4a3a30, 1, 6 * K, 500),
+    });
+    this.tweens.add({ targets: core, x: tx, y: ty, duration: ms });
+    await this.tweenTo(ball, { x: tx, y: ty }, ms);
+    trail.remove();
+    ball.destroy();
+    core.destroy();
+  }
+
+  /** Fireball blast: a white-hot flash, an expanding ring of fire, smoke and embers. */
+  private explosion(toId: number, big: boolean): void {
+    const p = this.stackPos(toId);
+    if (!p) return;
+    const [x, y0] = p;
+    const y = y0 - 24 * K;
+    const r = (big ? 52 : 34) * K;
+    const flash = this.add.circle(x, y, r * 0.5, 0xfff0c0, 0.9).setBlendMode(Phaser.BlendModes.ADD).setDepth(782);
+    this.tweens.add({ targets: flash, scale: 2.2, alpha: 0, duration: 260, ease: "Quad.easeOut", onComplete: () => flash.destroy() });
+    const ring = this.add.circle(x, y + 10 * K, r * 0.4).setStrokeStyle(6 * K, 0xff7a2a, 0.9).setDepth(779);
+    ring.setScale(1, 0.55);
+    this.tweens.add({ targets: ring, scaleX: 2.4, scaleY: 1.3, alpha: 0, duration: 420, ease: "Cubic.easeOut", onComplete: () => ring.destroy() });
+    this.puff(x, y, 0xff8a30, big ? 6 : 3, r, 500);
+    this.puff(x, y + 8 * K, 0x2e2620, big ? 6 : 3, r * 1.2, 1100);
+    this.sparks(x, y, 0xffb050);
+    if (big) this.sparks(x, y, 0xff6020);
+  }
+
+  /** Stone Skin: grey shards fly in from around the stack and lock into a shell that flashes once. */
+  private stoneShell(toId: number): void {
+    const p = this.stackPos(toId);
+    if (!p || reducedMotion()) return;
+    const [x, y0] = p;
+    const y = y0 - 26 * K;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const shard = this.add.rectangle(x + Math.cos(a) * 60 * K, y + Math.sin(a) * 40 * K, 7 * K, 4 * K, 0xb8b0a0).setDepth(775);
+      shard.setRotation(a).setStrokeStyle(1, 0x3a3631);
+      this.tweens.add({
+        targets: shard,
+        x: x + Math.cos(a) * 18 * K,
+        y: y + Math.sin(a) * 26 * K,
+        duration: 260,
+        ease: "Quad.easeIn",
+        onComplete: () => this.tweens.add({ targets: shard, alpha: 0, duration: 260, onComplete: () => shard.destroy() }),
+      });
+    }
+    const shell = this.add.ellipse(x, y, 54 * K, 74 * K).setStrokeStyle(4 * K, 0xd8d0c0, 0.9).setDepth(776).setAlpha(0);
+    this.tweens.add({ targets: shell, alpha: 1, duration: 120, delay: 240, yoyo: true, hold: 200, onComplete: () => shell.destroy() });
+  }
+
+  /** Curse: a purple cloud coils down over the stack and its figure darkens for a moment. */
+  private curseCloud(toId: number): void {
+    const p = this.stackPos(toId);
+    if (!p) return;
+    const [x, y] = p;
+    this.puff(x, y - 60 * K, 0x9a4ad0, 5, 30 * K, 900);
+    this.puff(x, y - 20 * K, 0x3a1a4a, 4, 26 * K, 1100);
+    const v = this.stacks.get(toId);
+    if (!v || reducedMotion()) return;
+    v.icon.setTint(0xb48ce0);
+    this.time.delayedCall(520, () => v.icon.clearTint());
+  }
+
+  /** Heal and Haste: motes of light rise through the stack (spiralling for heal, streaking for haste). */
+  private rising(toId: number, tint: number, spiral: boolean): void {
+    const p = this.stackPos(toId);
+    if (!p || reducedMotion()) return;
+    const [x, y] = p;
+    for (let i = 0; i < 10; i++) {
+      const ox = (Math.random() - 0.5) * 40 * K;
+      const mote = this.add.image(x + ox, y + 6 * K, TEX.spark).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setScale(spiral ? 0.9 : 0.6).setDepth(775);
+      if (!spiral) mote.setScale(0.5, 1.8);
+      this.tweens.add({
+        targets: mote,
+        y: y - (60 + Math.random() * 30) * K,
+        x: spiral ? x - ox * 0.6 : mote.x,
+        alpha: { from: 1, to: 0 },
+        duration: (spiral ? 700 : 380) + Math.random() * 200,
+        delay: i * (spiral ? 45 : 25),
+        ease: "Sine.easeOut",
+        onComplete: () => mote.destroy(),
+      });
+    }
+  }
+
   private bolt(toId: number): void {
     const b = getStack(this.model, toId);
     if (!b) return;
@@ -931,10 +1031,17 @@ export class BattleScene extends Phaser.Scene {
           const p = this.stackPos(ev.stack);
           if (p) this.impact(ev.stack, p[0], p[1] - 30 * K, 0x9dff6a);
         } else if (ev.fire) {
-          sfx("bolt");
+          // the first fire hit is the target: the fireball falls on it; the neighbours catch the blast
+          const first = !this.fireLanded;
+          this.fireLanded = true;
+          if (first) {
+            sfx("fire");
+            await this.fireballFall(ev.stack, 300 * sp);
+          }
+          this.explosion(ev.stack, first);
           const p = this.stackPos(ev.stack);
           if (p) this.impact(ev.stack, p[0], p[1] - 40 * K, 0xff7a2a);
-          this.shake(0.006);
+          this.shake(first ? 0.01 : 0.004);
           await this.wait(120 * sp);
         } else {
           sfx("bolt");
@@ -958,6 +1065,7 @@ export class BattleScene extends Phaser.Scene {
         st.count += ev.revived;
         this.stacks.get(ev.stack)?.count.setText(String(st.count));
         sfx("heal");
+        this.rising(ev.stack, 0x7ee06b, true);
         this.floatText(ev.stack, `+${ev.revived}`, "#7ee06b");
         await this.wait(320 * sp);
         break;
@@ -967,6 +1075,7 @@ export class BattleScene extends Phaser.Scene {
         if (st) st.haste = true;
         this.stacks.get(ev.stack)?.haste.setVisible(true);
         sfx("heal");
+        this.rising(ev.stack, 0x7fd1ff, false);
         this.floatText(ev.stack, t("battle.haste"), "#7fd1ff");
         await this.wait(260 * sp);
         break;
@@ -977,12 +1086,14 @@ export class BattleScene extends Phaser.Scene {
         if (ev.spell === "stoneskin") {
           if (st) st.stoneskin = true;
           v?.stoneskin.setVisible(true);
-          sfx("heal");
+          sfx("stone");
+          this.stoneShell(ev.stack);
           this.floatText(ev.stack, t("battle.stoneskin"), "#d8d0c0");
         } else {
           if (st) st.cursed = true;
           v?.curse.setVisible(true);
-          sfx("heal");
+          sfx("curse");
+          this.curseCloud(ev.stack);
           this.floatText(ev.stack, t("battle.curse"), "#c98cf0");
         }
         await this.wait(260 * sp);
