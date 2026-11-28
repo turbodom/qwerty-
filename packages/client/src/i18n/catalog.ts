@@ -4,10 +4,10 @@
  * (toasts and action errors). `@korony/shared` stays Russian-only; Russian is returned unchanged.
  */
 import {
-  ARTIFACTS, BUILDINGS, CLAN_CREATE_COST, FORTIFY_COST, MAX_ARMY_STACKS, QUESTS, SETS, SKILLS, SLOTS, SPELLS, STAT_NAMES, UNITS,
+  ARTIFACTS, BUILDINGS, HERO_SPECS, CLAN_CREATE_COST, FORTIFY_COST, MAX_ARMY_STACKS, QUESTS, SETS, SKILLS, SLOTS, SPELLS, STAT_NAMES, UNITS,
 } from "@korony/shared";
 import type {
-  ArtifactDef, ArtifactId, BuildingId, QuestId, SetId, ShopItem, SkillId, SlotId, SpellId, StatKey, UnitId,
+  ArtifactDef, ArtifactId, BuildingId, HeroSpecId, QuestId, SetId, ShopItem, SkillId, SlotId, SpellId, StatKey, UnitId,
 } from "@korony/shared";
 import { getLang } from "./index";
 
@@ -143,6 +143,30 @@ export function skillName(id: SkillId): string {
 
 export function skillDesc(id: SkillId): string {
   return en() ? EN_SKILLS[id].desc : SKILLS[id].desc;
+}
+
+const EN_SPECS: Record<HeroSpecId, { name: string; desc: string }> = {
+  archery: { name: "Commander", desc: "+10% damage for all troops" },
+  bones: { name: "Lord of Bones", desc: "necromancy raises twice as many skeletons" },
+  tactics: { name: "Tactician", desc: "+1 speed for all troops" },
+  sorcery: { name: "Battle Mage", desc: "+1 power: stronger spells and more mana" },
+  treasury: { name: "Treasurer", desc: "+250 gold a day" },
+  scouting: { name: "Pathfinder", desc: "+3 steps a day" },
+  witch: { name: "Witch", desc: "+1 power" },
+  guard: { name: "Warden", desc: "+2 defense" },
+};
+
+export function specName(id: HeroSpecId): string {
+  return en() ? EN_SPECS[id].name : HERO_SPECS[id].name;
+}
+
+export function specDesc(id: HeroSpecId): string {
+  return en() ? EN_SPECS[id].desc : HERO_SPECS[id].desc;
+}
+
+/** Skill level as a roman numeral (I, II, III). */
+export function skillLevelLabel(n: number): string {
+  return ["", "I", "II", "III"][n] ?? String(n);
 }
 
 export function questName(id: QuestId): string {
@@ -328,6 +352,7 @@ const EN_PATTERNS: readonly [RegExp, (m: RegExpMatchArray) => string | null][] =
   [/^Героев не больше (\d+)$/, (m) => `At most ${m[1] ?? ""} heroes`],
   [/^В таверне нанят герой (.+)\. Он ждёт у замка\.$/, (m) => `${m[1] ?? ""} joins you from the tavern and waits next to the castle.`],
   [/^(.+) вернулся в замок$/, (m) => `${m[1] ?? ""} is back in the castle`],
+  [/^Некромантия: поднято скелетов (\d+)$/, (m) => `Necromancy: ${m[1] ?? ""} skeletons raised`],
   [/^Колодец: \+(\d+) шага, мана восстановлена$/, (m) => `Well: +${m[1] ?? ""} steps, mana restored`],
   [/^(.+) вернулся в замок и снова готов к походу\.$/, (m) => `${m[1] ?? ""} is back in the castle and ready to march.`],
   [/^Без замка! Дней, чтобы отбить замок: (\d+)\.$/, (m) => `No castle! Days left to take one back: ${m[1] ?? ""}.`],

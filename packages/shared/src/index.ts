@@ -7,6 +7,7 @@ export * from "./data/artifacts";
 export * from "./data/buildings";
 export * from "./data/spells";
 export * from "./data/skills";
+export * from "./data/heroes";
 export * from "./data/quests";
 export * from "./data/shop";
 export * from "./data/growth";

@@ -40,6 +40,8 @@ export interface Hero {
   army: ArmyStack[];
   /** Spell points; missing = full (older saves). */
   mana?: number;
+  /** Times each skill was learned (levels I-III); missing in older saves. */
+  skills?: Partial<Record<SkillId, number>>;
 }
 
 export interface MapObject {

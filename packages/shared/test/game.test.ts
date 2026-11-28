@@ -5,7 +5,7 @@ import type {
 import {
   ARTIFACT_IDS, BUILDING_IDS, SKILLS, SKILL_IDS, SLOTS, START_GROWTH, UNIT_IDS,
   activeStack, applyAction, battleOf, chooseAiBattleAction, createGame, createRng, eventsForPlayer, forceEndDay,
-  getPlayer, heroCastle, heroMana, heroSpells, maxMana, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
+  effectiveStat, getPlayer, heroCastle, heroMana, heroSpecOf, heroSpells, maxMana, openSkills, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
   playerView, reveal,
 } from "../src";
 
@@ -475,6 +475,7 @@ describe("battles on the map", () => {
   it("losing to monsters kills the hero; it returns to the castle the next morning", () => {
     const s = newGame(23);
     s.heroes["h0"]!.army = [{ unit: "pike", count: 1 }];
+    s.heroes["h0"]!.mana = 0; // no bolts to win it with
     must(s, "p0", { type: "move", to: { x: 4, y: 12 } });
     const r = must(s, "p0", { type: "autoBattle" });
     expect(s.heroes["h0"]!.alive).toBe(false);
@@ -617,16 +618,16 @@ describe("castle economy and hero screen", () => {
     const s = newGame(42, [HUMAN, HUMAN1]);
     const h = s.heroes["h0"]!;
     expect(heroMana(h)).toBe(maxMana(h));
-    expect(maxMana(h)).toBe(20);
+    expect(maxMana(h)).toBe(30); // Эльмира, the battle mage: power 2
     h.mana = 4;
     teleport(s, "h0", 8, 8);
     must(s, "p0", { type: "endDay" });
     must(s, "p1", { type: "endDay" });
-    expect(h.mana).toBe(9);
+    expect(h.mana).toBe(12);
     teleport(s, "h0", 2, 14);
     must(s, "p0", { type: "endDay" });
     must(s, "p1", { type: "endDay" });
-    expect(h.mana).toBe(20);
+    expect(h.mana).toBe(30);
   });
 
   it("town portal takes the hero home for 15 mana and all movement, with a mage guild", () => {
@@ -643,6 +644,43 @@ describe("castle economy and hero screen", () => {
     expect({ x: h.x, y: h.y }).toEqual({ x: 2, y: 14 });
     expect(h.mana).toBe(5);
     expect(h.mp).toBe(0);
+  });
+
+  it("hero specialties: stats, gold a day and the bone lord's necromancy", () => {
+    const s = newGame(42, [HUMAN, HUMAN1]);
+    const h0 = s.heroes["h0"]!;
+    expect(h0.name).toBe("Эльмира");
+    expect(effectiveStat(h0, "pow")).toBe(2);
+    const before = income(s, "p0");
+    h0.name = "Ярослав";
+    expect(income(s, "p0")).toBe(before + 250);
+    expect(heroSpecOf("Ратибор")?.stats?.spd).toBe(1);
+    expect(heroSpecOf("Кто-то")).toBeUndefined();
+  });
+
+  it("necromancy raises a tenth of the beaten creatures, a fifth for Моргот", () => {
+    const s = newGame(23, [HUMAN, HUMAN1]);
+    const h1 = s.heroes["h1"]!;
+    expect(h1.name).toBe("Моргот");
+    h1.army = [{ unit: "lich", count: 30 }];
+    teleport(s, "h1", 4, 12);
+    const m = s.objects.find((o) => o.x === 4 && o.y === 11)!;
+    const monsters = m.army!.reduce((n, a) => n + a.count, 0);
+    must(s, "p0", { type: "endDay" });
+    must(s, "p1", { type: "move", to: { x: 4, y: 11 } });
+    if (isInBattle(s, "p1")) must(s, "p1", { type: "autoBattle" });
+    expect(m.gone).toBe(true);
+    const raised = h1.army.find((a) => a.unit === "skeleton")?.count ?? 0;
+    expect(raised).toBe(Math.floor(monsters * 0.2));
+  });
+
+  it("a skill is offered at most three times", () => {
+    const h = newGame(42).heroes["h0"]!;
+    expect(openSkills(h, ["offense", "armor"])).toEqual(["offense", "armor"]);
+    h.skills = { offense: 3, armor: 2 };
+    expect(openSkills(h, ["offense", "armor"])).toEqual(["armor"]);
+    h.skills = { offense: 3, armor: 3 };
+    expect(openSkills(h, ["offense", "armor"])).toEqual(["offense", "armor"]);
   });
 
   it("the griffin tower opens griffins right away and every week", () => {

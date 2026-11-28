@@ -2,6 +2,8 @@ import type { ArtifactDef, ArtifactId, SetId, SlotId } from "./data/artifacts";
 import { ARTIFACTS, SETS } from "./data/artifacts";
 import { BASE_MOVEMENT } from "./data/rules";
 import { manaFor } from "./data/spells";
+import { MAX_SKILL_LEVEL, heroSpecOf } from "./data/heroes";
+import type { SkillId } from "./data/skills";
 import type { StatKey } from "./data/stats";
 import { STAT_KEYS } from "./data/stats";
 import { UNITS } from "./data/units";
@@ -31,6 +33,7 @@ export function effectiveStat(hero: Hero | null | undefined, key: StatKey): numb
     const def = SETS[s];
     if ((sets[s] ?? 0) >= def.need) v += def.fx[key] ?? 0;
   }
+  v += heroSpecOf(hero.name)?.stats?.[key] ?? 0;
   return v;
 }
 
@@ -39,6 +42,12 @@ export function effectiveStats(hero: Hero): Record<StatKey, number> {
   const out = {} as Record<StatKey, number>;
   for (const k of STAT_KEYS) out[k] = effectiveStat(hero, k);
   return out;
+}
+
+/** Skills the hero can still learn (each up to MAX_SKILL_LEVEL times); all of `from` once every one is maxed. */
+export function openSkills(hero: Hero, from: readonly SkillId[]): SkillId[] {
+  const open = from.filter((id) => (hero.skills?.[id] ?? 0) < MAX_SKILL_LEVEL);
+  return open.length > 0 ? open : [...from];
 }
 
 /** Maximum mana: 10 + 10 * power. */

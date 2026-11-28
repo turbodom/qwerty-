@@ -1,4 +1,4 @@
-import { BUILDINGS, FACTION_UNITS, HERO_COST, MAX_HEROES, RESOURCE_IDS, UNITS, heroCastle, playerHeroIds } from "@korony/shared";
+import { BUILDINGS, FACTION_UNITS, HERO_COST, HERO_SPEC_BY_NAME, MAX_HEROES, RESOURCE_IDS, UNITS, heroCastle, playerHeroIds, tavernHeroName } from "@korony/shared";
 import type { BuildingId } from "@korony/shared";
 import type { UnitId } from "@korony/shared";
 import { buildingIconUrl, cityStage, cityUrl } from "../../gfx/artUrls";
@@ -8,7 +8,7 @@ import {
 } from "../../game/helpers";
 import type { Reason } from "../../game/helpers";
 import { fmtNum, t } from "../../i18n";
-import { buildingDesc, buildingName, unitAbility, unitName } from "../../i18n/catalog";
+import { buildingDesc, buildingName, specDesc, specName, unitAbility, unitName } from "../../i18n/catalog";
 import type { I18nKey } from "../../i18n";
 import { h } from "../dom";
 import type { AppApi, PanelSpec } from "./types";
@@ -146,12 +146,15 @@ export function castlePanel(app: AppApi): PanelSpec {
   // tavern: a second hero
   if (me.built.tavern) {
     const heroReason = hireHeroReason(view);
+    const nextName = tavernHeroName(me);
+    const nextSpec = HERO_SPEC_BY_NAME[nextName];
     body.append(
       h("div", { class: "section-title" }, t("castle.tavern")),
       h(
         "div",
         { class: "fx" },
         t("castle.heroCount", { n: playerHeroIds(me).length, max: MAX_HEROES }),
+        nextSpec ? h("div", { testid: "next-hero" }, t("castle.nextHero", { name: nextName, spec: specName(nextSpec), desc: specDesc(nextSpec) })) : null,
         heroReason ? h("div", { class: "reason" }, reasonText(heroReason)) : null,
       ),
       h(
