@@ -117,7 +117,10 @@ export function battleLayoutSeed(day: number, stacks0: number, stacks1: number):
 }
 
 function copyHero(h: BattleHero | null): BattleHero | null {
-  return h ? { heroId: h.heroId, name: h.name, stats: { ...h.stats }, spells: h.spells.slice() } : null;
+  if (!h) return null;
+  const copy: BattleHero = { heroId: h.heroId, name: h.name, stats: { ...h.stats }, spells: h.spells.slice() };
+  if (h.mana !== undefined) copy.mana = h.mana;
+  return copy;
 }
 
 /**
@@ -414,6 +417,7 @@ export function castError(b: Battle, spell: SpellId, target: number): string | n
   const def = SPELLS[spell];
   if (!def || !hero.spells.includes(spell)) return "Герой не знает этого заклинания";
   if (b.spellUsed[s.side]) return "В этом раунде уже колдовали";
+  if (hero.mana !== undefined && hero.mana < def.cost) return "Не хватает маны";
   const t = getStack(b, target);
   if (!t || t.count <= 0) return "Нет такого отряда";
   if (def.target === "enemy" && t.side === s.side) return "Выберите вражеский отряд";
@@ -423,6 +427,7 @@ export function castError(b: Battle, spell: SpellId, target: number): string | n
 
 function cast(b: Battle, side: Seat, hero: BattleHero, spell: SpellId, t: BattleStack, ev: BattleEvent[]): void {
   b.spellUsed[side] = true;
+  if (hero.mana !== undefined) hero.mana -= SPELLS[spell].cost;
   if (spell === "bolt") {
     dealDamage(t, heroBoltDamage(hero), "spell", ev);
     checkEnd(b, ev);
@@ -588,13 +593,14 @@ function aiChoice(b: Battle): AiChoice {
 
   const h = b.heroes[s.side];
   if (h && !b.spellUsed[s.side] && (h.stats.pow ?? 0) > 0 && h.spells.includes("bolt")) {
-    const bolt = heroBoltDamage(h);
-    const fire = h.spells.includes("fireball") ? heroFireballDamage(h) : 0;
+    const canPay = (id: SpellId): boolean => h.mana === undefined || h.mana >= SPELLS[id].cost;
+    const bolt = canPay("bolt") ? heroBoltDamage(h) : 0;
+    const fire = h.spells.includes("fireball") && canPay("fireball") ? heroFireballDamage(h) : 0;
     let tgt: BattleStack | null = null;
     let spell: SpellId = "bolt";
     let best = -Infinity;
     for (const f of foes) {
-      const v = Math.min(totalHp(f), bolt) * UNITS[f.unit].atk;
+      const v = bolt > 0 ? Math.min(totalHp(f), bolt) * UNITS[f.unit].atk : -Infinity;
       if (v > best) {
         best = v;
         tgt = f;

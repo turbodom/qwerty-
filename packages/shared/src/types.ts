@@ -38,6 +38,8 @@ export interface Hero {
   equipped: Partial<Record<SlotId, ArtifactId>>;
   bag: ArtifactId[];
   army: ArmyStack[];
+  /** Spell points; missing = full (older saves). */
+  mana?: number;
 }
 
 export interface MapObject {
@@ -129,6 +131,7 @@ export type GameAction =
   | { type: "autoBattle" }
   /** Tavern: a new hero next to the castle. */
   | { type: "hireHero" }
+  | { type: "townPortal" }
   /** Makes another own hero the active one. */
   | { type: "selectHero"; hero: string };
 
@@ -176,7 +179,14 @@ export interface BattleStack {
   cursed?: boolean;
 }
 
-export interface BattleHero { heroId: string; name: string; stats: Record<StatKey, number>; spells: SpellId[] }
+export interface BattleHero {
+  heroId: string;
+  name: string;
+  stats: Record<StatKey, number>;
+  spells: SpellId[];
+  /** Spell points left; missing = no mana limit (online world battles, older saves). */
+  mana?: number;
+}
 
 export interface Battle {
   id: string;

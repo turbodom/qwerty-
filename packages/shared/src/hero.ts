@@ -1,6 +1,7 @@
 import type { ArtifactDef, ArtifactId, SetId, SlotId } from "./data/artifacts";
 import { ARTIFACTS, SETS } from "./data/artifacts";
 import { BASE_MOVEMENT } from "./data/rules";
+import { manaFor } from "./data/spells";
 import type { StatKey } from "./data/stats";
 import { STAT_KEYS } from "./data/stats";
 import { UNITS } from "./data/units";
@@ -38,6 +39,16 @@ export function effectiveStats(hero: Hero): Record<StatKey, number> {
   const out = {} as Record<StatKey, number>;
   for (const k of STAT_KEYS) out[k] = effectiveStat(hero, k);
   return out;
+}
+
+/** Maximum mana: 10 + 10 * power. */
+export function maxMana(hero: Hero): number {
+  return manaFor(effectiveStat(hero, "pow"));
+}
+
+/** Current mana (a hero from an older save has a full pool). */
+export function heroMana(hero: Hero): number {
+  return Math.min(hero.mana ?? maxMana(hero), maxMana(hero));
 }
 
 /** Movement points per day: 12 + move. */

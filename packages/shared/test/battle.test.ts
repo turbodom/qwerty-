@@ -325,6 +325,24 @@ describe("shooting and reach", () => {
   });
 });
 
+describe("mana", () => {
+  it("each spell costs mana; without enough mana a spell is refused", () => {
+    const hero = { ...bh({ pow: 2 }), mana: 8 };
+    const b = scenario([["pike", 5, 3, 10]], [["skeleton", 100, 0, 0]], [hero, null]);
+    expect(applyBattleAction(b, { type: "cast", spell: "bolt", target: 1 }).ok).toBe(true);
+    expect(b.heroes[0]!.mana).toBe(2);
+    const b2 = scenario([["pike", 5, 3, 10]], [["skeleton", 100, 0, 0]], [{ ...bh({ pow: 2 }), mana: 3 }, null]);
+    const r = applyBattleAction(b2, { type: "cast", spell: "bolt", target: 1 });
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/маны/);
+  });
+
+  it("the AI does not cast what it cannot pay for", () => {
+    const b = scenario([["archer", 10, 3, 10]], [["skeleton", 20, 3, 0]], [{ ...bh({ pow: 1 }), mana: 2 }, null]);
+    expect(chooseAiBattleAction(b).type).toBe("shoot");
+  });
+});
+
 describe("mage tower spells", () => {
   const all: BattleHero["spells"] = ["bolt", "heal", "haste", "fireball", "stoneskin", "curse"];
 

@@ -1,4 +1,4 @@
-import { ARTIFACTS, SETS, SLOTS, armyPower, effectiveStat, expToNext, heroSpells, maxMovement, setCounts } from "@korony/shared";
+import { ARTIFACTS, SETS, SLOTS, TOWN_PORTAL_COST, armyPower, effectiveStat, expToNext, heroMana, heroSpells, maxMana, maxMovement, setCounts } from "@korony/shared";
 import type { ArmyStack, ArtifactId, GameState, SetId, SkillId, SlotId, StatKey } from "@korony/shared";
 import { gearTier, heroBodyUrl, skillIconUrl, spellIconUrl } from "../../gfx/artUrls";
 import { artIconUrl, unitIconUrl } from "../../gfx/bake";
@@ -124,6 +124,7 @@ export function heroPanel(app: AppApi): PanelSpec {
     ["luck", "hero.stat.luck", String(st("luck"))],
     ["leadership", "hero.stat.morale", String(st("morale"))],
     ["pathfinding", "hero.stat.move", `${hero.mp} / ${maxMovement(hero)}`],
+    ["sorcery", "hero.stat.mana", `${heroMana(hero)} / ${maxMana(hero)}`],
   ];
   body.append(
     h("div", { class: "section-title" }, t("hero.statsTitle")),
@@ -145,6 +146,26 @@ export function heroPanel(app: AppApi): PanelSpec {
         { class: "hero-abilities" },
         spells.map((id) => h("div", { class: "hero-ability", title: spellName(id) }, h("img", { src: spellIconUrl(id), alt: "" }), h("span", null, spellName(id)))),
       ),
+    );
+  }
+  if (mePlayer(view)?.built.mageGuild) {
+    const canPortal = heroMana(hero) >= TOWN_PORTAL_COST && hero.mp > 0;
+    body.append(
+      h(
+        "button",
+        {
+          class: "btn ghost block",
+          testid: "town-portal",
+          disabled: !canPortal,
+          title: t("hero.portalHint"),
+          onClick: () => {
+            app.closePanel();
+            void app.act({ type: "townPortal" });
+          },
+        },
+        t("hero.portal", { cost: TOWN_PORTAL_COST }),
+      ),
+      h("p", { class: "fx" }, t("hero.portalHint")),
     );
   }
 

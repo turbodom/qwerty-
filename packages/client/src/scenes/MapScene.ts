@@ -136,6 +136,10 @@ export class MapScene extends Phaser.Scene {
     }
     this.syncAll();
     this.refreshPath();
+    // a jump without a walk (town portal): bring the camera along
+    const mine = view.state.heroes[view.state.players.find((q) => q.id === view.you)?.heroId ?? ""];
+    const before = mine ? prev.state.heroes[mine.id] : undefined;
+    if (mine && before && moves.length === 0 && (mine.x !== before.x || mine.y !== before.y)) this.focusHero();
   }
 
   /** Clears the map (back to the lobby). */
