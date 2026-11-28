@@ -8,9 +8,11 @@ import { bridge } from "../game/bridge";
 import { bannerOf, mapLockReason, mePlayer, myBattle, myHero, objectAtView, ownerColor } from "../game/helpers";
 import { nextLeg, planMove } from "../game/pathing";
 import { tileDeco } from "../gfx/draw";
+import { composeLandscape } from "../gfx/landscape";
+import type { LandTextures } from "../gfx/landscape";
 import type { TerrainChar } from "../gfx/draw";
 import {
-  BATTLE_K, MAP_K, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey, mapKey, mineKey, originOf, terrainKey, unitKey,
+  BATTLE_K, MAP_K, PIC_PREFIX, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey, mapKey, mineKey, originOf, terrainKey, unitKey,
 } from "../gfx/keys";
 import { fmtNum, t } from "../i18n";
 import type { I18nKey } from "../i18n";
@@ -191,13 +193,45 @@ export class MapScene extends Phaser.Scene {
       const img = this.add.image(0, 0, mapKey(s.mapId)).setOrigin(0, 0).setDepth(0);
       img.setDisplaySize(s.cols * TILE, s.rows * TILE);
       this.terrain.push(img);
-    } else {
+    } else if (!this.paintLandscape(s)) {
       this.buildTiles(s);
     }
     for (const h of this.heroes.values()) h.destroy();
     this.heroes.clear();
     this.syncAll();
     this.layout();
+  }
+
+  /**
+   * Maps without a painted picture (the random ones) get one composed from the terrain textures:
+   * one image, soft blended edges. Returns false when a texture failed to load (tiles are drawn then).
+   */
+  private paintLandscape(s: GameState): boolean {
+    const pic = (name: string): LandTextures["."] | null => {
+      const key = PIC_PREFIX + name;
+      if (!this.textures.exists(key)) return null;
+      const src = this.textures.get(key).getSourceImage();
+      return src instanceof HTMLImageElement || src instanceof HTMLCanvasElement ? src : null;
+    };
+    const plains = pic("terrain-plains");
+    const forest = pic("terrain-forest");
+    const mountain = pic("terrain-mountain");
+    const water = pic("terrain-water");
+    if (!plains || !forest || !mountain || !water) return false;
+    const key = `land:${s.id}`;
+    if (!this.textures.exists(key)) {
+      // keep the canvas within ~1600px a side so phones can hold it as one GPU texture
+      const px = Math.max(16, Math.min(48, Math.floor(1600 / Math.max(s.cols, s.rows))));
+      let seed = 0;
+      for (const ch of s.id) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+      const land = composeLandscape(s.terrain, s.cols, s.rows, { ".": plains, F: forest, M: mountain, W: water }, px, seed);
+      for (const k of this.textures.getTextureKeys()) if (k.startsWith("land:")) this.textures.remove(k);
+      this.textures.addCanvas(key, land);
+    }
+    const img = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(0);
+    img.setDisplaySize(s.cols * TILE, s.rows * TILE);
+    this.terrain.push(img);
+    return true;
   }
 
   private buildTiles(s: GameState): void {
