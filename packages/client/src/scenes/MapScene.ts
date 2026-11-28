@@ -285,7 +285,7 @@ export class MapScene extends Phaser.Scene {
         place(castleKey(ownerColor(state, o.owner), bannerOf(state, o.owner)), cx, cy - 2 * MAP_K);
         break;
       case "mine":
-        place(mineKey(o.owner ? ownerColor(state, o.owner) : null), cx, cy);
+        place(mineKey(o.owner ? ownerColor(state, o.owner) : null, o.res), cx, cy);
         break;
       case "chest":
         place(TEX.chest, cx, cy);

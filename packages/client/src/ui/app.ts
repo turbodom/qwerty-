@@ -577,15 +577,18 @@ export class App implements AppApi, ScreenApi, UiHooks {
     this.top.append(
       h(
         "div",
-        { class: "res", testid: "gold" },
+        { class: "res", testid: "gold", title: t("top.income", { amount: fmtNum(income(view.state, view.you)) }) },
         h("span", { class: "coin" }),
         fmtNum(me.gold),
         h("small", null, t("top.income", { amount: fmtNum(income(view.state, view.you)) })),
       ),
       h(
         "span",
-        { class: "day", testid: "res", title: t("top.res", { metal: me.res?.metal ?? 0, crystal: me.res?.crystal ?? 0 }) },
-        `${me.res?.metal ?? 0} ${t("res.metalShort")} · ${me.res?.crystal ?? 0} ${t("res.crystalShort")}`,
+        { class: "mats", testid: "res", title: t("top.res", { metal: me.res?.metal ?? 0, crystal: me.res?.crystal ?? 0 }) },
+        h("span", { class: "coin metal" }),
+        fmtNum(me.res?.metal ?? 0),
+        h("span", { class: "coin crystal" }),
+        fmtNum(me.res?.crystal ?? 0),
       ),
       h(
         "span",

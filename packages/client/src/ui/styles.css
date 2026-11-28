@@ -67,6 +67,13 @@ button, input { font: inherit; color: inherit; }
 .topbar .day .week-ev { display: block; color: #8fd1ff; font-weight: 600; font-size: 11px; line-height: 1.1; }
 .topbar .res small { color: var(--muted); font-weight: 400; font-size: 12px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .coin { width: 20px; height: 20px; flex: none; background: url(/art/res-gold.webp) center / contain no-repeat; display: inline-block; }
+.coin.metal { background-image: url(/art/res-metal.webp); }
+.coin.crystal { background-image: url(/art/res-crystal.webp); }
+/* Metal and crystals: icon + number, never truncated; the day label after it takes the squeeze. */
+.topbar .mats { flex: none; margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--gold); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.topbar .mats .coin { width: 16px; height: 16px; }
+.topbar .mats .coin.crystal { margin-left: 6px; }
+.topbar .mats + .day { margin-left: 8px; }
 .topbar .day { color: var(--gold); font-weight: 700; white-space: nowrap; margin-left: auto; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .topbar .timer { flex: none; white-space: nowrap; font-weight: 700; font-size: 14px; padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--frame); }
 .topbar .timer.low { color: var(--bad); border-color: var(--bad); }
@@ -648,7 +655,6 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
 }
 @media (max-width: 370px) {
   .actions .btn { font-size: 13px; }
-  .topbar .res small { display: none; }
 }
 @media (max-width: 400px) {
   /* forge rows carry two unit names: the button goes under the text instead of squeezing it */
@@ -657,6 +663,6 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
   .item-row.upgrade .btn { margin-left: 50px; flex: 1 1 auto; }
 }
 @media (max-width: 440px) {
-  /* the online day timer needs the room of the income label */
-  .topbar.with-timer .res small { display: none; }
+  /* phones: metal, crystals and the day need the room of the income label (income stays in the gold tooltip and the new-day hint) */
+  .topbar .res small { display: none; }
 }

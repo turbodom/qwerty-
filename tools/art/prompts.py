@@ -17,6 +17,12 @@ city("city-enemy-0", "Isometric aerial view of a tiny raider camp in a post-apoc
 a("base-player", "A fortified survivor base: compound walled with concrete blocks, sandbags and scrap metal sheets, a tall wooden watchtower, container buildings with blue tarps, a small greenhouse, a radio mast, a flag pole with a plain white flag, warm lights.")
 a("base-enemy", "A menacing raider mutant fortress: jagged walls of rusted scrap metal and spikes, a dark tower with red warning lights, burning barrels, toxic green smoke, skulls on poles.")
 a("mine", "A scrap and metal mining outpost at a rocky cliff: rusty conveyor, mine shaft entrance with wooden supports, piles of metal ore, fuel barrels, a small crane.")
+a("mine-gold", "A fortified gold prospecting site: an open pit with glittering gold ore veins, a rusty ore cart on rails, a wooden headframe tower, a small generator and gold nuggets in crates.")
+a("mine-crystal", "A crystal quarry in a rocky outcrop: large glowing cyan-blue crystals growing out of cracked rock, a small drilling rig, crates of cut crystals with a soft blue glow, cables and a work lamp.")
+a("site-shrine", "A ruined roadside shrine of survivors: a weathered concrete obelisk with a golden crown symbol, candles, old photos, prayer ribbons and flowers, a soft warm golden glow.")
+a("site-well", "A survivor water well: a stone well with a rusty hand pump and a wooden roof, water barrels, a bucket, a small hand-painted sign with a water drop, clear water glinting.")
+a("site-camp", "A mercenary camp: a large military canvas tent, a campfire with a cooking pot, weapon racks with rifles, ammo crates and a tattered mercenary banner on a pole.")
+a("site-camp-empty", "An abandoned mercenary camp: a collapsed torn canvas tent, a cold extinguished campfire with ash, empty overturned crates and a fallen banner pole.")
 a("chest", "A military supply cache: an open olive-green ammo crate full of gold coins and ammunition, canned food and a jerrycan next to it.")
 a("hero-player", "A survivor squad leader, a woman in tactical gear with a blue scarf, riding an armored off-road motorcycle with saddlebags, facing right.")
 a("hero-enemy", "A raider warlord in a spiked leather armor and gas mask, riding a rusty armored war buggy with spikes and a red flag, facing right.")
@@ -31,6 +37,9 @@ U = {
  "skeleton": "a feral ghoul mutant, emaciated grey skin, torn clothes, rusty pipe weapon, hunched",
  "ghost": "a translucent pale blue anomaly wraith made of glowing radioactive mist, humanoid, floating, glowing eyes",
  "lich": "a psionic mutant in a tattered dark hooded robe with a gas mask, glowing green energy orb in hand, purple veins",
+ "skeletonWarrior": "an armored ghoul brute mutant, grey rotting skin, wearing rusty scrap-metal plates and a riot helmet, holding a heavy rebar club and a car-door shield, hunched and menacing",
+ "spectre": "a dark violet anomaly wraith made of swirling radioactive mist and red glowing veins, humanoid with long clawed arms, floating, burning red eyes, draining tendrils of energy",
+ "archLich": "a towering psionic overlord mutant in a tattered black and crimson hooded robe with a cracked gas mask and a crown of rusted wires, both hands raised casting a large crackling green psionic sphere, purple veins",
  "wolf": "a large mutated grey wolf with patches of bare skin, scars, glowing eyes, snarling",
 }
 for k, v in U.items(): a("unit-" + k, "Photorealistic character sprite: " + v + ".", "unit")
@@ -62,11 +71,13 @@ for k, v in ART.items(): a("art-" + k, "Equipment item: " + v + ".", "icon")
 SK = {"offense": "two crossed assault rifles", "armor": "a heavy steel armor plate", "sorcery": "a glowing blue energy crystal",
       "pathfinding": "a compass on a worn paper map", "luck": "a pair of dice and a horseshoe", "leadership": "a black flag with a golden crown on a pole"}
 for k, v in SK.items(): a("skill-" + k, "Skill icon: " + v + ".", "icon")
-SP = {"bolt": "an electric EMP blast with blue lightning", "heal": "a military first aid kit with a red cross", "haste": "an adrenaline syringe with a green glow"}
+SP = {"bolt": "an electric EMP blast with blue lightning", "heal": "a military first aid kit with a red cross", "haste": "an adrenaline syringe with a green glow", "fireball": "an incendiary napalm grenade bursting into a roaring orange fireball", "stoneskin": "a heavy grey ceramic armor plate with a concrete texture and a faint protective shimmer", "curse": "a cracked gas mask leaking a sickly purple toxic cloud"}
 for k, v in SP.items(): a("spell-" + k, "Ability icon: " + v + ".", "icon")
-B = {"griffinTower": "a drone hangar with a landing pad", "mageGuild": "a research lab container with antennas and glowing screens", "forge": "a workshop with a welding station and anvil, sparks"}
+B = {"griffinTower": "a drone hangar with a landing pad", "mageGuild": "a research lab container with antennas and glowing screens", "forge": "a workshop with a welding station and anvil, sparks", "mageTower": "a tall radio tower laboratory with a glowing purple energy coil on top and crackling arcs", "tavern": "a small survivor tavern building: a shipping container bar with an open front, a glowing pink neon cocktail sign on the roof, a wooden awning, bar stools, barrels and string lights outside", "fort": "a fortified gate with thick walls of welded steel plates, a watchtower with a searchlight and sandbags", "citadel": "a massive armored citadel keep made of concrete and steel with turrets, antennas and a black flag with a golden crown", "warehouse": "a small storage depot yard: two stacked shipping containers with open doors showing crates inside, pallets of sacks, fuel drums, a forklift and a chain-link fence corner"}
 for k, v in B.items(): a("bld-" + k, "Building icon: " + v + ".", "icon")
 a("res-gold", "Resource icon: a stack of gold coins and small gold bars.", "icon")
+a("res-metal", "Resource icon: a small pile of rusty scrap metal ingots, steel plates and gears.", "icon")
+a("res-crystal", "Resource icon: a cluster of glowing cyan-blue energy crystals.", "icon")
 a("shop-banner", "A black cloth flag with a golden crown emblem on a steel pole.", "icon")
 a("shop-premium", "A golden medal badge with a crown emblem and a red ribbon.", "icon")
 a("shop-treasury", "An open steel briefcase full of gold coins and gold bars.", "icon")
