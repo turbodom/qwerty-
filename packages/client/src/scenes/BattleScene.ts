@@ -12,7 +12,7 @@ import { bridge } from "../game/bridge";
 import { mySide, ownerColor } from "../game/helpers";
 import type { ColorKey } from "../gfx/keys";
 import {
-  BATTLE_H, BATTLE_K, BATTLE_MARGIN, BATTLE_W, HEX_R, HEX_W, TEX, originOf, unitKey,
+  BATTLE_H, BATTLE_K, BATTLE_MARGIN, BATTLE_W, HEX_R, HEX_W, TEX, originOf, rockKey, unitKey,
 } from "../gfx/keys";
 import type { BattleField } from "../gfx/keys";
 import { t } from "../i18n";
@@ -153,7 +153,7 @@ export class BattleScene extends Phaser.Scene {
     }
     for (const o of this.model.obstacles) {
       const [x, y] = this.hexCenter(o[0], o[1]);
-      const key = (o[0] + o[1]) % 2 ? TEX.rock2 : TEX.rock;
+      const key = rockKey(field, (o[0] + o[1]) % 2 ? 2 : 1);
       const org = originOf(key);
       this.add.image(x, y, key).setOrigin(org.x, org.y).setDepth(5 + this.displayRow(o[1]));
     }

@@ -58,6 +58,13 @@ a("battle-bg-forest", TOP + "a clearing in a dead burned pine forest at sunset. 
 a("battle-bg-fort", TOP + "the approach to a fortified survivor outpost at dusk. Along the top edge of the frame: a thick wall of welded steel plates and shipping containers with a watchtower and floodlights. Around the other edges: sandbag bunkers, anti-tank hedgehogs, barbed wire, a burned armored vehicle seen from above, crates and fuel drums, scorch marks. The centre is packed gravel and cracked concrete road with tyre tracks." + OPEN + " Warm floodlight and fire glow against cool blue dusk shadows.", "bg", "3:4")
 a("rock1", "A cover obstacle: a burned-out rusty car wreck.")
 a("rock2", "A cover obstacle: a pile of concrete road barriers and sandbags.")
+# per-battlefield obstacles (rock-<field>-1/2); the plain rock1/rock2 stay for the burning city
+a("rock-toxic-1", "A cover obstacle: a cluster of rusted leaking chemical barrels with glowing acid-green ooze puddles.")
+a("rock-toxic-2", "A cover obstacle: a twisted mutant nest of dead black roots, scrap metal and bones.")
+a("rock-forest-1", "A cover obstacle: a big fallen pine tree trunk with broken branches and moss.")
+a("rock-forest-2", "A cover obstacle: a large mossy boulder with a rotten tree stump and ferns.")
+a("rock-fort-1", "A cover obstacle: rusty steel anti-tank hedgehogs wrapped in barbed wire.")
+a("rock-fort-2", "A cover obstacle: a curved sandbag bunker wall with an ammo crate.")
 # heroes (screen)
 a("hero-body-player", "Full body portrait of a female survivor commander named Elmira, mid 30s, determined face, dark hair in a ponytail, wearing a simple worn jacket, cargo pants and a blue scarf, holding a rifle, standing, facing the viewer, ruined city at sunset behind her.", "bg", "3:4")
 a("hero-body-enemy", "Full body portrait of a raider warlord named Morgoth, huge scarred man, shaved head, wearing spiked leather armor and a gas mask hanging on the chest, holding a heavy machete, standing, facing the viewer, burning ruins behind him.", "bg", "3:4")

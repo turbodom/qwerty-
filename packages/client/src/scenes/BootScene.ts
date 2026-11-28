@@ -12,7 +12,7 @@ import {
 } from "../gfx/bake";
 import type { Baked } from "../gfx/bake";
 import {
-  BANNER_KEYS, BATTLE_FIELDS, PIC_PREFIX, BATTLE_H, BATTLE_K, BATTLE_W, COLOR_KEYS, HEX_R, MAP_K, ORIGINS, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey,
+  BANNER_KEYS, BATTLE_FIELDS, PIC_PREFIX, rockKey, BATTLE_H, BATTLE_K, BATTLE_W, COLOR_KEYS, HEX_R, MAP_K, ORIGINS, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey,
   mapKey, mineKey, terrainKey, unitKey,
 } from "../gfx/keys";
 import { BANNER_COLORS } from "../gfx/draw";
@@ -128,6 +128,14 @@ export class BootScene extends Phaser.Scene {
     const rock2 = this.pic("rock2");
     this.add1(TEX.rock, rock ? paintRock(rock, BATTLE_K) : bakeRock(BATTLE_K));
     this.add1(TEX.rock2, rock2 ? paintRock(rock2, BATTLE_K) : bakeRock(BATTLE_K));
+    for (const f of BATTLE_FIELDS) {
+      if (f === "battle-bg") continue;
+      for (const n of [1, 2] as const) {
+        const key = rockKey(f, n);
+        const pic = this.pic(key);
+        this.add1(key, pic ? paintRock(pic, BATTLE_K) : bakeRock(BATTLE_K));
+      }
+    }
     // battle effects: smoke/dust puffs (tinted), muzzle flash, impact spark
     this.add1(TEX.smoke, bakeSmoke(32));
     this.add1(TEX.muzzle, bakeMuzzle(24));
