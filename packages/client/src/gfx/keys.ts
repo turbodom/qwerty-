@@ -56,6 +56,12 @@ export const TEX = {
 export const BATTLE_FIELDS = ["battle-bg", "battle-bg-toxic", "battle-bg-forest", "battle-bg-fort"] as const;
 export type BattleField = (typeof BATTLE_FIELDS)[number];
 
+/** Cover obstacle texture for a battlefield: the burning city keeps the car wreck and barriers. */
+export function rockKey(field: BattleField, n: 1 | 2): string {
+  if (field === "battle-bg") return n === 1 ? TEX.rock : TEX.rock2;
+  return `rock-${field.slice("battle-bg-".length)}-${n}`;
+}
+
 /** Number of plain-tile decoration variants (0 = no grass speck). */
 export const PLAIN_VARIANTS = 4;
 
