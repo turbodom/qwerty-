@@ -70,6 +70,16 @@ a("hero-body-player", "Full body portrait of a female survivor commander named E
 a("hero-body-enemy", "Full body portrait of a raider warlord named Morgoth, huge scarred man, shaved head, wearing spiked leather armor and a gas mask hanging on the chest, holding a heavy machete, standing, facing the viewer, burning ruins behind him.", "bg", "3:4")
 a("portrait-player", "Portrait bust of a determined female survivor commander, mid 30s, dark hair in a ponytail, worn tactical jacket with a blue scarf, dark background.", "bg")
 a("portrait-enemy", "Portrait bust of a scarred raider warlord with a shaved head and a gas mask hanging on the chest, menacing, dark background.", "bg")
+# hired heroes (HERO_NAMES in shared/src/data/rules.ts): portrait-hero-<slug>
+HP = {
+ "ratibor": "a grizzled male survivor veteran in his 50s, grey beard, scar across the eye, worn tactical vest with a blue armband",
+ "velena": "a young female survivor scout, short copper-red hair, goggles pushed up on the forehead, hooded cloak with a blue scarf",
+ "yaroslav": "a male survivor engineer in his 30s, round glasses, welding visor flipped up, tool harness, blue armband",
+ "sairus": "a pale psionic mutant man, hairless head with purple veins, faintly glowing green eyes, tattered dark hood",
+ "nera": "a female mutant witch with grey skin, long white hair, purple veins, a gas mask hanging on the chest, crimson rags",
+ "kadavr": "a hulking undead-looking raider brute with grey rotting skin, a riveted steel jaw plate and a spiked collar",
+}
+for k, v in HP.items(): a("portrait-hero-" + k, "Portrait bust of " + v + ", facing the viewer, dramatic warm side light, dark background.", "bg")
 # icons
 ART = {
  "sword": "a heavy combat machete with a taped handle", "shield": "a battered riot shield",
