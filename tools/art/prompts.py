@@ -8,6 +8,12 @@ a("menu-bg", "Wide cinematic landscape: two survivors in tactical gear with back
 a("menu-bg-tall", "Tall portrait composition: a lone survivor in tactical gear with a backpack stands on a rocky cliff next to a tattered black flag with a golden crown emblem, looking over a ruined megacity and a river at sunset, dramatic clouds, golden light, haze.", "bg", "9:16")
 a("logo", "Emblem: a heavy golden crown made of welded scrap metal and gears, above a battered dark steel shield with rivets and scratches, two crossed rifles behind the shield.")
 a("app-icon", "App icon: a golden scrap-metal crown on a battered dark steel shield, dark stormy post-apocalyptic sky with warm glow, square composition.", "bg")
+# terrain textures for procedural maps: MapScene blends them with soft masks into one painted landscape
+TT = "Seamless tileable texture seen straight from above (orthographic aerial view, no horizon, no perspective), even soft lighting, fills the whole frame edge to edge: "
+a("terrain-plains", TT + "post-apocalyptic wasteland ground, dry yellow-brown grass tufts, cracked earth, dirt patches, small stones and bits of rubble, faded and dusty.", "bg")
+a("terrain-forest", TT + "dense dark forest canopy of pine and autumn trees, tree crowns packed together with deep shadows between them, dark green with orange and brown autumn patches.", "bg")
+a("terrain-mountain", TT + "rugged grey-brown rocky mountain terrain, sharp ridges, large boulders, cracks and crevices with deep shadows, a little dust.", "bg")
+a("terrain-water", TT + "murky dark teal lake water surface with gentle ripples and subtle light reflections, slightly greenish polluted tint.", "bg")
 a("panel-tex", "Seamless texture of dark worn gunmetal steel plate with subtle scratches, rust spots and rivets, flat even lighting, fills the whole frame, no objects.", "bg")
 # settlement stages for the castle panel: stage 0 here, stages 1-3 by chained edit.py runs with prompts/city-<side>-<n>.txt
 def city(n, p): I.append({"name": n, "prompt": p, "kind": "bg", "ar": "16:9", "model": M2})
@@ -94,6 +100,7 @@ for n in names:
     elif n == "menu-bg-tall": s = {"kind": "bg", "w": 720, "h": 1280}
     elif n == "app-icon": s = {"kind": "bg", "w": 512, "h": 512}
     elif n == "panel-tex": s = {"kind": "tex", "w": 256, "h": 256}
+    elif n.startswith("terrain-"): s = {"kind": "tex", "w": 512, "h": 512, "q": 0.84}
     elif n == "map-valley": s = {"kind": "bg", "w": 896, "h": 1024, "q": 0.86}
     elif n.startswith("battle-bg"): s = {"kind": "bg", "w": 800, "h": 920}
     elif n.startswith("hero-body-"): s = {"kind": "bg", "w": 540, "h": 720}

@@ -12,7 +12,7 @@ import {
 } from "../gfx/bake";
 import type { Baked } from "../gfx/bake";
 import {
-  BANNER_KEYS, BATTLE_FIELDS, BATTLE_H, BATTLE_K, BATTLE_W, COLOR_KEYS, HEX_R, MAP_K, ORIGINS, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey,
+  BANNER_KEYS, BATTLE_FIELDS, PIC_PREFIX, BATTLE_H, BATTLE_K, BATTLE_W, COLOR_KEYS, HEX_R, MAP_K, ORIGINS, PLAIN_VARIANTS, TEX, TILE, artKey, castleKey, heroKey,
   mapKey, mineKey, terrainKey, unitKey,
 } from "../gfx/keys";
 import { BANNER_COLORS } from "../gfx/draw";
@@ -20,7 +20,6 @@ import type { TerrainChar } from "../gfx/draw";
 import { bridge } from "../game/bridge";
 import { setSplashProgress } from "../ui/splash";
 
-const PIC_PREFIX = "pic:";
 
 /**
  * Loads the painted art (public/art) and bakes every texture from it, falling back to the prototype's

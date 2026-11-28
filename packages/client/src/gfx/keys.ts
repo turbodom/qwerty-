@@ -2,6 +2,9 @@
 import type { ArtifactId, ResourceId, UnitId } from "@korony/shared";
 import type { TerrainChar } from "./draw";
 
+/** Texture key prefix of the raw pictures BootScene loads (see SCENE_ART). */
+export const PIC_PREFIX = "pic:";
+
 /** Map tile size in world units. */
 export const TILE = 64;
 /** Prototype map tile size; map textures are baked at TILE / PROTO_TILE. */

@@ -17,6 +17,7 @@ export type Pic = CanvasImageSource & { width: number; height: number };
 export const SCENE_ART: readonly string[] = [
   "base-player", "base-enemy", "hero-player", "hero-enemy", "mine", "chest", "battle-bg", "battle-bg-toxic", "battle-bg-forest", "battle-bg-fort",
   "rock1", "rock2", "mine-gold", "mine-crystal", "site-shrine", "site-well", "site-camp", "site-camp-empty",
+  "terrain-plains", "terrain-forest", "terrain-mountain", "terrain-water",
 ];
 
 /** Draws `pic` scaled to fit maxW x maxH, centred on cx with its bottom edge at `bottom`. */
