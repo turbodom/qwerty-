@@ -29,7 +29,8 @@ export const START_GROWTH: Record<PlayableFaction, Partial<Record<UnitId, number
 export const WEEKLY_GROWTH: Record<PlayableFaction, readonly GrowthRule[]> = {
   castle: [
     { unit: "pike", amount: 10 },
-    { unit: "archer", amount: 6 },
+    // 7, not the prototype's 6: with the mage tower spells, 300 AI-vs-AI games were 43/57 at 6, 49/51 at 7
+    { unit: "archer", amount: 7 },
     // 4, not the prototype's 3: with the necropolis upgrades, 300 AI-vs-AI games on random maps were 43/57 at 3, 47/53 at 4
     { unit: "griffin", amount: 4, requires: "griffinTower" },
   ],

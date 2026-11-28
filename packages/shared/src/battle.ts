@@ -1,7 +1,7 @@
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import { UNITS } from "./data/units";
-import { SPELLS, boltDamage, healAmount, HASTE_BONUS } from "./data/spells";
+import { SPELLS, boltDamage, fireballDamage, healAmount, CURSE_DMG, HASTE_BONUS, STONESKIN_DEF } from "./data/spells";
 import type { SpellId } from "./data/spells";
 import type { StatKey } from "./data/stats";
 import { mergeArmy } from "./hero";
@@ -278,11 +278,12 @@ export function damageMultiplier(b: Battle, a: BattleStack, t: BattleStack, rang
   const ua = UNITS[a.unit];
   const ut = UNITS[t.unit];
   const A = ua.atk + heroStat(b, a.side, "atk");
-  let D = ut.def + heroStat(b, t.side, "def");
+  let D = ut.def + heroStat(b, t.side, "def") + (t.stoneskin ? STONESKIN_DEF : 0);
   if (t.defending) D = Math.round(D * 1.3);
   let mult = A >= D ? Math.min(4, 1 + 0.05 * (A - D)) : Math.max(0.3, 1 - 0.025 * (D - A));
   if (ranged && hexDistance([a.c, a.r], [t.c, t.r]) > FULL_RANGE) mult *= 0.5;
   if (ua.antiFly && ut.fly) mult *= 1.5;
+  if (a.cursed) mult *= CURSE_DMG;
   return mult * (1 + heroStat(b, a.side, "dmgPct") / 100);
 }
 
@@ -394,6 +395,16 @@ export function heroBoltDamage(h: BattleHero): number {
   return Math.max(1, Math.round(boltDamage(h.stats.pow ?? 0, h.stats.boltX ?? 0)));
 }
 
+/** Fireball damage of a hero to each stack it hits. */
+export function heroFireballDamage(h: BattleHero): number {
+  return Math.max(1, Math.round(fireballDamage(h.stats.pow ?? 0)));
+}
+
+/** Stacks a fireball at `t` hits: the target and the living stacks of its side next to it. */
+export function fireballTargets(b: Battle, t: BattleStack): BattleStack[] {
+  return [t, ...aliveStacks(b, t.side).filter((o) => o !== t && hexDistance([o.c, o.r], [t.c, t.r]) === 1)];
+}
+
 /** Why the active side cannot cast `spell` on `target` now, or null if it can. */
 export function castError(b: Battle, spell: SpellId, target: number): string | null {
   const s = activeStack(b);
@@ -415,6 +426,18 @@ function cast(b: Battle, side: Seat, hero: BattleHero, spell: SpellId, t: Battle
   if (spell === "bolt") {
     dealDamage(t, heroBoltDamage(hero), "spell", ev);
     checkEnd(b, ev);
+  } else if (spell === "fireball") {
+    const dmg = heroFireballDamage(hero);
+    const from = ev.length;
+    for (const o of fireballTargets(b, t)) dealDamage(o, dmg, "spell", ev);
+    for (const e of ev.slice(from)) if (e.type === "damage") e.fire = true;
+    checkEnd(b, ev);
+  } else if (spell === "stoneskin") {
+    t.stoneskin = true;
+    ev.push({ type: "buff", stack: t.id, spell });
+  } else if (spell === "curse") {
+    t.cursed = true;
+    ev.push({ type: "buff", stack: t.id, spell });
   } else if (spell === "heal") {
     const hp = UNITS[t.unit].hp;
     const tot = Math.min(t.startCount * hp, totalHp(t) + healAmount(hero.stats.pow ?? 0));
@@ -566,16 +589,27 @@ function aiChoice(b: Battle): AiChoice {
   const h = b.heroes[s.side];
   if (h && !b.spellUsed[s.side] && (h.stats.pow ?? 0) > 0 && h.spells.includes("bolt")) {
     const bolt = heroBoltDamage(h);
+    const fire = h.spells.includes("fireball") ? heroFireballDamage(h) : 0;
     let tgt: BattleStack | null = null;
+    let spell: SpellId = "bolt";
     let best = -Infinity;
     for (const f of foes) {
       const v = Math.min(totalHp(f), bolt) * UNITS[f.unit].atk;
       if (v > best) {
         best = v;
         tgt = f;
+        spell = "bolt";
+      }
+      if (fire > 0) {
+        const fv = fireballTargets(b, f).reduce((sum, o) => sum + Math.min(totalHp(o), fire) * UNITS[o.unit].atk, 0);
+        if (fv > best) {
+          best = fv;
+          tgt = f;
+          spell = "fireball";
+        }
       }
     }
-    if (tgt) return { type: "cast", spell: "bolt", target: tgt.id };
+    if (tgt) return { type: "cast", spell, target: tgt.id };
   }
 
   if (canShoot(b, s.id)) {

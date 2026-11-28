@@ -97,7 +97,7 @@ describe("new buildings", () => {
     p.growth = {};
     applyAction(s, "p0", { type: "endDay" });
     applyAction(s, "p1", { type: "endDay" });
-    expect(p.growth).toEqual({ pike: 20, archer: 12 });
+    expect(p.growth).toEqual({ pike: 20, archer: 14 });
   });
 
   it("with a fort the castle garrison grows twice as fast", () => {

@@ -325,6 +325,56 @@ describe("shooting and reach", () => {
   });
 });
 
+describe("mage tower spells", () => {
+  const all: BattleHero["spells"] = ["bolt", "heal", "haste", "fireball", "stoneskin", "curse"];
+
+  it("fireball hits the target and the enemies next to it, never allies", () => {
+    const b = scenario(
+      [["pike", 5, 3, 10], ["pike", 5, 2, 1]],
+      [["skeleton", 100, 3, 0], ["skeleton", 100, 2, 0], ["wolf", 100, 7, 5]],
+      [bh({ pow: 2 }, all), null],
+    );
+    const r = applyBattleAction(b, { type: "cast", spell: "fireball", target: 2 });
+    expect(r.ok).toBe(true);
+    const hits = dmgEvents(r.events, "spell");
+    expect(hits.map((e) => e.stack).sort()).toEqual([2, 3]);
+    expect(hits.every((e) => e.amount === 30 && e.fire === true)).toBe(true);
+  });
+
+  it("stone skin adds defence and curse cuts damage until the battle ends", () => {
+    const b = scenario([["pike", 10, 3, 5]], [["skeleton", 10, 3, 4]], [bh({}, all), bh({}, all)]);
+    const pike = b.stacks[0]!;
+    const skel = b.stacks[1]!;
+    const before = damageMultiplier(b, skel, pike, false);
+    const curseBefore = damageMultiplier(b, pike, skel, false);
+    expect(applyBattleAction(b, { type: "cast", spell: "stoneskin", target: 0 }).events).toContainEqual({ type: "buff", stack: 0, spell: "stoneskin" });
+    expect(pike.stoneskin).toBe(true);
+    expect(damageMultiplier(b, skel, pike, false)).toBeLessThan(before);
+    // a spell a round per side: the other side curses the pike
+    setActive(b, 1);
+    expect(applyBattleAction(b, { type: "cast", spell: "curse", target: 0 }).ok).toBe(true);
+    expect(pike.cursed).toBe(true);
+    expect(damageMultiplier(b, pike, skel, false)).toBeCloseTo(curseBefore * 0.7);
+  });
+
+  it("the mage tower spells need the hero to know them", () => {
+    const b = scenario([["pike", 5, 3, 10]], [["skeleton", 100, 0, 0]], [bh({ pow: 2 }), null]);
+    expect(applyBattleAction(b, { type: "cast", spell: "fireball", target: 1 }).ok).toBe(false);
+    expect(applyBattleAction(b, { type: "cast", spell: "curse", target: 1 }).ok).toBe(false);
+  });
+
+  it("AI picks fireball over bolt when enemies stand together", () => {
+    const b = scenario(
+      [["archer", 10, 3, 10]],
+      [["skeleton", 40, 3, 0], ["skeleton", 40, 2, 0], ["skeleton", 40, 4, 0]],
+      [bh({ pow: 2 }, all), null],
+    );
+    expect(chooseAiBattleAction(b)).toMatchObject({ type: "cast", spell: "fireball" });
+    const alone = scenario([["archer", 10, 3, 10]], [["skeleton", 40, 3, 0]], [bh({ pow: 2 }, all), null]);
+    expect(chooseAiBattleAction(alone)).toMatchObject({ type: "cast", spell: "bolt" });
+  });
+});
+
 describe("spells", () => {
   it("bolt deals (15+15*pow)*(1+boltX) and does not end the turn", () => {
     const b = scenario([["pike", 5, 3, 10]], [["skeleton", 100, 0, 0]], [bh({ pow: 2, boltX: 1 }), null]);
@@ -439,7 +489,7 @@ function randomArmy(rng: ReturnType<typeof createRng>): ArmyStack[] {
 function randomHero(rng: ReturnType<typeof createRng>): BattleHero | null {
   if (rng.next() < 0.3) return null;
   return bh({ atk: rng.int(0, 5), def: rng.int(0, 5), pow: rng.int(0, 3), spd: rng.int(0, 2), luck: rng.int(0, 3), morale: rng.int(0, 3), dmgPct: rng.int(0, 20) },
-    rng.next() < 0.5 ? ["bolt"] : ["bolt", "heal", "haste"]);
+    rng.next() < 0.4 ? ["bolt"] : rng.next() < 0.5 ? ["bolt", "heal", "haste"] : ["bolt", "heal", "haste", "fireball", "stoneskin", "curse"]);
 }
 
 describe("AI and autoResolve", () => {

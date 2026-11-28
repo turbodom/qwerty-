@@ -222,7 +222,7 @@ export function aiRecruit(state: GameState, playerId: PlayerId): { unit: UnitId;
 }
 
 /** Buildings the AI wants, most useful first. */
-const AI_BUILD_ORDER: readonly BuildingId[] = ["griffinTower", "forge", "tavern", "mageGuild", "warehouse", "fort", "citadel"];
+const AI_BUILD_ORDER: readonly BuildingId[] = ["griffinTower", "forge", "tavern", "mageGuild", "warehouse", "mageTower", "fort", "citadel"];
 
 /**
  * Builds the first missing building of AI_BUILD_ORDER the faction can use, when the gold allows it and
