@@ -20,9 +20,6 @@ export const skillIconUrl = (id: SkillId): string => artUrl(`skill-${id}`);
 export const spellIconUrl = (id: SpellId): string => artUrl(`spell-${id}`);
 /** Buildings without their own painting yet reuse a fitting picture (see docs/MISSING_PRODUCTION_ASSETS.md). */
 const BUILDING_ART_FALLBACK: Partial<Record<BuildingId, string>> = {
-  mageTower: "bld-mageGuild",
-  tavern: "portrait-player",
-  warehouse: "shop-treasury",
   fort: "base-player",
   citadel: "city-player-3",
 };

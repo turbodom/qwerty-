@@ -71,9 +71,9 @@ for k, v in ART.items(): a("art-" + k, "Equipment item: " + v + ".", "icon")
 SK = {"offense": "two crossed assault rifles", "armor": "a heavy steel armor plate", "sorcery": "a glowing blue energy crystal",
       "pathfinding": "a compass on a worn paper map", "luck": "a pair of dice and a horseshoe", "leadership": "a black flag with a golden crown on a pole"}
 for k, v in SK.items(): a("skill-" + k, "Skill icon: " + v + ".", "icon")
-SP = {"bolt": "an electric EMP blast with blue lightning", "heal": "a military first aid kit with a red cross", "haste": "an adrenaline syringe with a green glow"}
+SP = {"bolt": "an electric EMP blast with blue lightning", "heal": "a military first aid kit with a red cross", "haste": "an adrenaline syringe with a green glow", "fireball": "an incendiary napalm grenade bursting into a roaring orange fireball", "stoneskin": "a heavy grey ceramic armor plate with a concrete texture and a faint protective shimmer", "curse": "a cracked gas mask leaking a sickly purple toxic cloud"}
 for k, v in SP.items(): a("spell-" + k, "Ability icon: " + v + ".", "icon")
-B = {"griffinTower": "a drone hangar with a landing pad", "mageGuild": "a research lab container with antennas and glowing screens", "forge": "a workshop with a welding station and anvil, sparks"}
+B = {"griffinTower": "a drone hangar with a landing pad", "mageGuild": "a research lab container with antennas and glowing screens", "forge": "a workshop with a welding station and anvil, sparks", "mageTower": "a tall radio tower laboratory with a glowing purple energy coil on top and crackling arcs", "tavern": "a small survivor tavern building: a shipping container bar with an open front, a glowing pink neon cocktail sign on the roof, a wooden awning, bar stools, barrels and string lights outside", "warehouse": "a small storage depot yard: two stacked shipping containers with open doors showing crates inside, pallets of sacks, fuel drums, a forklift and a chain-link fence corner"}
 for k, v in B.items(): a("bld-" + k, "Building icon: " + v + ".", "icon")
 a("res-gold", "Resource icon: a stack of gold coins and small gold bars.", "icon")
 a("shop-banner", "A black cloth flag with a golden crown emblem on a steel pole.", "icon")
