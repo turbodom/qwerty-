@@ -5,7 +5,7 @@ import { ApiError, api, getToken, loadoutFromOwned, setToken } from "../api";
 import type { User } from "../api";
 import { sfx, unlockAudio } from "../audio";
 import { IS_DEV } from "../config";
-import { artUrl, unitPicUrl } from "../gfx/artUrls";
+import { heroPortraitUrl, unitPicUrl } from "../gfx/artUrls";
 import { bridge } from "../game/bridge";
 import type { BattleBarState, UiHooks } from "../game/bridge";
 import { Director } from "../game/director";
@@ -689,7 +689,7 @@ export class App implements AppApi, ScreenApi, UiHooks {
           { class: "info" },
           h("img", {
             class: `portrait ${color === "red" ? "red" : "blue"}`,
-            src: artUrl(color === "red" ? "portrait-enemy" : "portrait-player"),
+            src: heroPortraitUrl(hero.name, color === "red" ? "enemy" : "player"),
             alt: "",
           }),
           h(

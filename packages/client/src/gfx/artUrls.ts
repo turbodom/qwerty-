@@ -39,3 +39,18 @@ export function cityStage(built: number, total: number): 0 | 1 | 2 | 3 {
 export function cityUrl(side: "player" | "enemy", stage: 0 | 1 | 2 | 3): string {
   return artUrl(`city-${side}-${stage}`);
 }
+
+/** Hired heroes (HERO_NAMES) have their own portraits; the starting heroes use the side's portrait. */
+const HERO_PORTRAITS: Record<string, string> = {
+  Ратибор: "ratibor",
+  Велена: "velena",
+  Ярослав: "yaroslav",
+  Сайрус: "sairus",
+  Нера: "nera",
+  Кадавр: "kadavr",
+};
+
+export function heroPortraitUrl(name: string, side: "player" | "enemy"): string {
+  const slug = HERO_PORTRAITS[name];
+  return artUrl(slug ? `portrait-hero-${slug}` : `portrait-${side}`);
+}
