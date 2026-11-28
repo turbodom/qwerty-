@@ -131,7 +131,7 @@ export function isAutoSide(state: GameState, ab: ActiveBattle, side: Seat): bool
   return !p || p.isAI || p.defeated;
 }
 
-/** Spells a hero can cast: bolt always, heal/haste need the owner's mage guild. */
+/** Spells a hero can cast: bolt always, the others need the building named in SPELLS (mage guild, mage tower). */
 export function heroSpells(state: GameState, hero: Hero): SpellId[] {
   const owner = getPlayer(state, hero.owner);
   return SPELL_IDS.filter((id) => {

@@ -199,6 +199,8 @@ export const en: Record<I18nKey, string> = {
   "battle.luck": "Luck!",
   "battle.morale": "Morale!",
   "battle.haste": "Haste",
+  "battle.stoneskin": "Stone Skin",
+  "battle.curse": "Curse",
   "battle.waiting": "Waiting for the server…",
 
   "hero.title": "{name}, level {level}",
@@ -409,6 +411,9 @@ export const en: Record<I18nKey, string> = {
   "spell.bolt": "{name}: {dmg} damage to an enemy",
   "spell.heal": "{name}: +{hp} health to your stack, raises the fallen",
   "spell.haste": "{name}: +2 speed to your stack until the end of the round",
+  "spell.fireball": "{name}: {dmg} damage to an enemy and every enemy next to it",
+  "spell.stoneskin": "{name}: +3 defence to your stack until the battle ends",
+  "spell.curse": "{name}: the enemy deals 30% less damage until the battle ends",
   "spell.needs": "requires {building}",
   "spell.used": "A spell was already cast this round.",
   "spell.noHero": "You have no hero in this battle.",

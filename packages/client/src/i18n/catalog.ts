@@ -30,6 +30,7 @@ const EN_UNITS: Record<UnitId, { name: string; ability?: string }> = {
 const EN_BUILDINGS: Record<BuildingId, { name: string; desc: string }> = {
   griffinTower: { name: "Griffin Tower", desc: "unlocks griffins, 4 a week" },
   mageGuild: { name: "Mage Guild", desc: "unlocks Heal and Haste" },
+  mageTower: { name: "Mage Tower", desc: "unlocks Fireball, Stone Skin and Curse" },
   forge: { name: "Forge", desc: "lets you upgrade units" },
   tavern: { name: "Tavern", desc: "lets you hire a second hero" },
   warehouse: { name: "Warehouse", desc: "+2 metal and +1 crystal a day" },
@@ -37,7 +38,9 @@ const EN_BUILDINGS: Record<BuildingId, { name: string; desc: string }> = {
   citadel: { name: "Citadel", desc: "another +50% creature growth and +500 gold a day" },
 };
 
-const EN_SPELLS: Record<SpellId, string> = { bolt: "Lightning", heal: "Heal", haste: "Haste" };
+const EN_SPELLS: Record<SpellId, string> = {
+  bolt: "Lightning", heal: "Heal", haste: "Haste", fireball: "Fireball", stoneskin: "Stone Skin", curse: "Curse",
+};
 
 const EN_SKILLS: Record<SkillId, { name: string; desc: string }> = {
   offense: { name: "Offense", desc: "+2 attack" },

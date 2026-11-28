@@ -1,4 +1,4 @@
-import { SPELL_IDS, SPELLS, healAmount, heroBoltDamage } from "@korony/shared";
+import { SPELL_IDS, SPELLS, healAmount, heroBoltDamage, heroFireballDamage } from "@korony/shared";
 import type { ActiveBattle, Seat, SpellId } from "@korony/shared";
 import { t } from "../../i18n";
 import { buildingName, spellName } from "../../i18n/catalog";
@@ -6,7 +6,7 @@ import { spellIconUrl } from "../../gfx/artUrls";
 import { h } from "../dom";
 import type { AppApi, PanelFactory, PanelSpec } from "./types";
 
-/** Spellbook for the viewer's battle hero: bolt always, heal/haste with a mage guild. */
+/** Spellbook for the viewer's battle hero: bolt always, heal/haste with a mage guild, the rest with a mage tower. */
 export function spellbookPanel(ab: ActiveBattle, side: Seat, onPick: (spell: SpellId) => void): PanelFactory {
   return (app: AppApi): PanelSpec => {
     const body = h("div", { class: "stack" });
@@ -24,7 +24,10 @@ export function spellbookPanel(ab: ActiveBattle, side: Seat, onPick: (spell: Spe
       let label: string;
       if (id === "bolt") label = t("spell.bolt", { name: spellName(id), dmg: heroBoltDamage(hero) });
       else if (id === "heal") label = t("spell.heal", { name: spellName(id), hp: healAmount(hero.stats.pow ?? 0) });
-      else label = t("spell.haste", { name: spellName(id) });
+      else if (id === "haste") label = t("spell.haste", { name: spellName(id) });
+      else if (id === "fireball") label = t("spell.fireball", { name: spellName(id), dmg: heroFireballDamage(hero) });
+      else if (id === "stoneskin") label = t("spell.stoneskin", { name: spellName(id) });
+      else label = t("spell.curse", { name: spellName(id) });
       const req = def.requires;
       box.append(
         h(

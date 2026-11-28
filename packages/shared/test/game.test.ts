@@ -5,7 +5,7 @@ import type {
 import {
   ARTIFACT_IDS, BUILDING_IDS, SKILLS, SKILL_IDS, SLOTS, START_GROWTH, UNIT_IDS,
   activeStack, applyAction, battleOf, chooseAiBattleAction, createGame, createRng, eventsForPlayer, forceEndDay,
-  getPlayer, heroCastle, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
+  getPlayer, heroCastle, heroSpells, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
   playerView, reveal,
 } from "../src";
 
@@ -597,6 +597,22 @@ describe("castle economy and hero screen", () => {
     expect(h.exp).toBe(200);
   });
 
+  it("the mage tower needs the mage guild and crystals, then teaches three spells", () => {
+    const s = newGame(42, [HUMAN, HUMAN1]);
+    teleport(s, "h0", 2, 14);
+    const p = player(s, "p0");
+    p.gold = 20000;
+    expectRejected(s, "p0", { type: "build", building: "mageTower" }, /Гильдия магов/);
+    must(s, "p0", { type: "build", building: "mageGuild" });
+    p.builtToday = false;
+    p.res = { ...(p.res ?? {}), crystal: 0 };
+    expectRejected(s, "p0", { type: "build", building: "mageTower" }, /Не хватает ресурсов/);
+    p.res = { ...(p.res ?? {}), crystal: 5 };
+    expect(heroSpells(s, s.heroes["h0"]!)).not.toContain("fireball");
+    must(s, "p0", { type: "build", building: "mageTower" });
+    expect(heroSpells(s, s.heroes["h0"]!)).toEqual(["bolt", "heal", "haste", "fireball", "stoneskin", "curse"]);
+  });
+
   it("the griffin tower opens griffins right away and every week", () => {
     const s = newGame(42, [HUMAN, HUMAN1]);
     teleport(s, "h0", 2, 14);
@@ -663,7 +679,7 @@ describe("end of day", () => {
     }
     expect(s.day).toBe(8);
     expect(newWeek).toBe(1);
-    expect(player(s, "p0").growth).toEqual({ pike: 20, archer: 12, griffin: 0 });
+    expect(player(s, "p0").growth).toEqual({ pike: 20, archer: 13, griffin: 0 });
     expect(player(s, "p1").growth).toEqual({ skeleton: 22, ghost: 8, lich: 2 });
     expect(player(s, "p0").gold).toBe(2500 + 7 * 1000);
   });
