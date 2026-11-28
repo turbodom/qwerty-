@@ -39,6 +39,8 @@ function reducedMotion(): boolean {
 export class MapScene extends Phaser.Scene {
   private view: PlayerView | null = null;
   private mapSig = "";
+  private ambience: Img[] = [];
+  private smokeTimer: Phaser.Time.TimerEvent | null = null;
   private terrain: Img[] = [];
   private objects: Phaser.GameObjects.GameObject[] = [];
   private heroes = new Map<string, Img>();
@@ -203,7 +205,71 @@ export class MapScene extends Phaser.Scene {
     for (const h of this.heroes.values()) h.destroy();
     this.heroes.clear();
     this.syncAll();
+    this.startAmbience(s);
     this.layout();
+  }
+
+  /**
+   * Life on the map: soft cloud shadows drift across the land and smoke curls up from every
+   * settlement. A fixed handful of sprites, restarted with each map, nothing on reduced motion.
+   */
+  private startAmbience(s: GameState): void {
+    for (const o of this.ambience) o.destroy();
+    this.ambience = [];
+    this.smokeTimer?.remove();
+    this.smokeTimer = null;
+    if (reducedMotion()) return;
+    const w = s.cols * TILE;
+    const h = s.rows * TILE;
+    const clouds = Math.max(3, Math.round((s.cols * s.rows) / 120));
+    for (let i = 0; i < clouds; i++) {
+      const img = this.add
+        .image(Math.random() * w, Math.random() * h, TEX.smoke)
+        .setTint(0x000000)
+        .setAlpha(0.13 + Math.random() * 0.07)
+        .setScale(3 + Math.random() * 3, 2 + Math.random() * 2)
+        .setDepth(4000);
+      this.ambience.push(img);
+      const drift = (): void => {
+        const span = w + 600;
+        this.tweens.add({
+          targets: img,
+          x: w + 300,
+          duration: ((w + 300 - img.x) / span) * (90000 + Math.random() * 40000),
+          onComplete: () => {
+            img.x = -300;
+            img.y = Math.random() * h;
+            drift();
+          },
+        });
+      };
+      drift();
+    }
+    this.smokeTimer = this.time.addEvent({
+      delay: 700,
+      loop: true,
+      callback: () => {
+        const view = this.view;
+        if (!view) return;
+        for (const o of view.state.objects) {
+          // only settlements the player has seen: smoke drifting out of the fog would give one away
+          if (o.kind !== "castle" || this.explored[o.y * view.state.cols + o.x] !== "1" || Math.random() < 0.4) continue;
+          const x = o.x * TILE + TILE * (0.3 + Math.random() * 0.4);
+          const y = o.y * TILE + TILE * 0.15;
+          const puff = this.add.image(x, y, TEX.smoke).setTint(0x6a645c).setAlpha(0.45).setScale(0.25).setDepth(3990);
+          this.tweens.add({
+            targets: puff,
+            x: x + (12 + Math.random() * 14) * MAP_K,
+            y: y - (34 + Math.random() * 16) * MAP_K,
+            scale: 0.9 + Math.random() * 0.4,
+            alpha: 0,
+            duration: 2600 + Math.random() * 900,
+            ease: "Sine.easeOut",
+            onComplete: () => puff.destroy(),
+          });
+        }
+      },
+    });
   }
 
   /**
