@@ -321,6 +321,31 @@ export function previewAttack(
   return { minDmg, maxDmg, minKill: killsFor(t, minDmg), maxKill: killsFor(t, maxDmg) };
 }
 
+/**
+ * Expected answer of `target` to a melee attack by `attacker` (luck excluded), or null when it cannot answer:
+ * it has already retaliated this round, the attacker ignores retaliation, or the attacker kills it for sure.
+ * The minimum assumes the attacker rolls high (fewer survivors answer), the maximum that it rolls low.
+ */
+export function previewRetaliation(
+  b: Battle, attacker: number, target: number,
+): { minDmg: number; maxDmg: number; minKill: number; maxKill: number } | null {
+  const a = getStack(b, attacker);
+  const t = getStack(b, target);
+  if (!a || !t || a.count <= 0 || t.count <= 0 || !t.retal || UNITS[a.unit].noRetal) return null;
+  const hit = previewAttack(b, attacker, target, false);
+  const hp = UNITS[t.unit].hp;
+  const survivors = (dmg: number): number => Math.max(0, Math.ceil((totalHp(t) - dmg) / hp));
+  const most = survivors(hit.minDmg);
+  const fewest = survivors(hit.maxDmg);
+  if (most <= 0) return null;
+  const ut = UNITS[t.unit];
+  const m = damageMultiplier(b, t, a, false);
+  const dmgFor = (n: number, roll: number): number => (n <= 0 ? 0 : Math.max(1, Math.round(n * roll * m)));
+  const minDmg = dmgFor(fewest, ut.dmg[0]);
+  const maxDmg = dmgFor(most, ut.dmg[1]);
+  return { minDmg, maxDmg, minKill: minDmg > 0 ? killsFor(a, minDmg) : 0, maxKill: killsFor(a, maxDmg) };
+}
+
 /** Applies damage to a stack, emits damage (+death) events, returns creatures killed. */
 function dealDamage(
   t: BattleStack, dmg: number, source: DamageSource, ev: BattleEvent[], lucky = false,

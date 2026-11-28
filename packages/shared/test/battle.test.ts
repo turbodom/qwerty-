@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ArmyStack, Battle, BattleEvent, BattleHero, BattleStack, Hex, StatKey, UnitId } from "../src";
 import {
   applyBattleAction, autoResolve, baseStats, battleExp, battleSurvivors, canShoot, chooseAiBattleAction, createBattle,
-  createRng, damageMultiplier, getStack, hexDistance, hexNeighbors, previewAttack, reachable, stackSpeed, UNIT_IDS, UNITS,
+  createRng, damageMultiplier, getStack, hexDistance, hexNeighbors, previewAttack, previewRetaliation, reachable, stackSpeed, UNIT_IDS, UNITS,
 } from "../src";
 
 function bh(stats: Partial<Record<StatKey, number>> = {}, spells: BattleHero["spells"] = ["bolt", "heal", "haste"]): BattleHero {
@@ -123,6 +123,26 @@ describe("damage", () => {
       expect(d.killed).toBeGreaterThanOrEqual(p.minKill);
       expect(d.killed).toBeLessThanOrEqual(p.maxKill);
     }
+  });
+
+  it("retaliation stays within its preview bounds, and no preview when it cannot answer", () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const b = scenario([["pike", 25, 3, 5]], [["skeleton", 40, 3, 4]], [null, null], seed);
+      const r = previewRetaliation(b, 0, 1)!;
+      expect(r).not.toBeNull();
+      expect(r.minDmg).toBeLessThanOrEqual(r.maxDmg);
+      const res = applyBattleAction(b, { type: "attack", target: 1, from: [3, 5] });
+      const d = dmgEvents(res.events, "retaliation")[0]!;
+      expect(d.amount).toBeGreaterThanOrEqual(r.minDmg);
+      expect(d.amount).toBeLessThanOrEqual(r.maxDmg);
+      expect(d.killed).toBeGreaterThanOrEqual(r.minKill);
+      expect(d.killed).toBeLessThanOrEqual(r.maxKill);
+    }
+    const used = scenario([["pike", 25, 3, 5]], [["skeleton", 40, 3, 4]]);
+    used.stacks[1]!.retal = false;
+    expect(previewRetaliation(used, 0, 1)).toBeNull();
+    const wiped = scenario([["pike", 200, 3, 5]], [["skeleton", 2, 3, 4]]);
+    expect(previewRetaliation(wiped, 0, 1)).toBeNull();
   });
 
   it("luck doubles damage", () => {

@@ -666,3 +666,11 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
   /* phones: metal, crystals and the day need the room of the income label (income stays in the gold tooltip and the new-day hint) */
   .topbar .res small { display: none; }
 }
+
+/* battle log and results */
+.battle-log { max-height: 46vh; overflow-y: auto; }
+.battle-log li.bl-good span { color: #b8e6a0; }
+.battle-log li.bl-bad span { color: #ff9a8a; }
+.battle-log li.bl-info span { color: var(--gold, #d9a946); font-weight: 700; }
+.report-won { color: #f0d38a; margin: 0; }
+.report-lost { color: #ff8a7a; margin: 0; }
