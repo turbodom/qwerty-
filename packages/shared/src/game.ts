@@ -1,7 +1,7 @@
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import type {
-  ActionResult, ActiveBattle, ArmyStack, BattleAction, BattleEvent, BattleHero, BattleSide, GameAction, GameEvent,
+  ActionResult, ActiveBattle, ArmyStack, Battle, BattleAction, BattleEvent, BattleHero, BattleSide, GameAction, GameEvent,
   GameState, Hero, MapObject, PlayerId, PlayerSetup, PlayerState, Point, Seat,
 } from "./types";
 import type { ArtifactId, SlotId } from "./data/artifacts";
@@ -22,6 +22,7 @@ import {
 import type { WeekEventId } from "./data/sites";
 import type { SkillId } from "./data/skills";
 import { SKILLS, SKILL_IDS, expToNext } from "./data/skills";
+import { NECROMANCY, heroSpecOf } from "./data/heroes";
 import type { SpellId } from "./data/spells";
 import { MANA_REGEN, SPELLS, SPELL_IDS, TOWN_PORTAL_COST } from "./data/spells";
 import { baseStats } from "./data/stats";
@@ -29,7 +30,7 @@ import type { UnitId } from "./data/units";
 import { UNITS, UPGRADES } from "./data/units";
 import { mapStart } from "./maps";
 import { resolveMap } from "./mapgen";
-import { effectiveStats, equip, heroMana, maxMana, maxMovement, mergeArmy, pickUp, unequip } from "./hero";
+import { effectiveStats, equip, heroMana, maxMana, maxMovement, mergeArmy, openSkills, pickUp, unequip } from "./hero";
 import {
   emptyExplored, findPath, getPlayer, guardOf, heroAt, heroesOf, income, isExplored, objectAt, ownedCastles, playerHeroIds,
   resourceIncome, resourceOf, reveal, revealAll, terrainOk,
@@ -257,13 +258,14 @@ export function createGame(opts: CreateGameOptions): GameState {
 
 function applySkill(hero: Hero, id: SkillId): void {
   const sk = SKILLS[id];
+  hero.skills = { ...(hero.skills ?? {}), [id]: (hero.skills?.[id] ?? 0) + 1 };
   hero.base[sk.stat] = (hero.base[sk.stat] ?? 0) + sk.amount;
   if (sk.stat === "move") hero.mp += sk.amount;
 }
 
 /** Two distinct skills drawn with the game rng. */
-function skillChoice(rng: Rng): SkillId[] {
-  const pool = [...SKILL_IDS];
+function skillChoice(rng: Rng, hero: Hero): SkillId[] {
+  const pool = openSkills(hero, SKILL_IDS);
   const out: SkillId[] = [];
   while (out.length < 2 && pool.length > 0) {
     const [id] = pool.splice(rng.int(0, pool.length - 1), 1);
@@ -282,8 +284,10 @@ function gainExp(ctx: Ctx, hero: Hero, xp: number): void {
     hero.exp -= expToNext(hero.level);
     hero.level++;
     leveled = true;
-    if (p.isAI) applySkill(hero, AI_SKILL_POOL[ctx.rng.int(0, AI_SKILL_POOL.length - 1)] ?? "offense");
-    else p.levelChoices.push(skillChoice(ctx.rng));
+    if (p.isAI) {
+      const pool = openSkills(hero, AI_SKILL_POOL);
+      applySkill(hero, pool[ctx.rng.int(0, pool.length - 1)] ?? "offense");
+    } else p.levelChoices.push(skillChoice(ctx.rng, hero));
     ctx.events.push({ type: "level", player: p.id });
   }
   if (leveled && hero.level >= 3) completeQuest(ctx, p.id, "level3");
@@ -509,6 +513,20 @@ function driveBattle(ctx: Ctx, ab: ActiveBattle): void {
   if (b.over) finishBattle(ctx, ab);
 }
 
+/** Necromancy: a necropolis hero that wins raises a share of the beaten creatures as skeletons. */
+function raiseDead(ctx: Ctx, b: Battle, w: Seat, hero: Hero): void {
+  const p = getPlayer(ctx.state, hero.owner);
+  if (!p || p.faction !== "necropolis") return;
+  let killed = 0;
+  for (const s of b.stacks) if (s.side !== w) killed += Math.max(0, s.startCount - s.count);
+  const share = NECROMANCY + (heroSpecOf(hero.name)?.necro ?? 0);
+  const n = Math.floor(killed * share);
+  if (n <= 0) return;
+  if (hero.army.length >= MAX_ARMY_STACKS && !hero.army.some((s) => s.unit === "skeleton")) return;
+  hero.army = mergeArmy([...hero.army, { unit: "skeleton", count: n }]);
+  toast(ctx, `Некромантия: поднято скелетов ${n}`, p.id);
+}
+
 function finishBattle(ctx: Ctx, ab: ActiveBattle): void {
   const { state } = ctx;
   const b = ab.battle;
@@ -534,7 +552,10 @@ function finishBattle(ctx: Ctx, ab: ActiveBattle): void {
   const loserHero = heroes[l];
   const obj = ab.context.objectId === undefined ? undefined : state.objects.find((o) => o.id === ab.context.objectId);
 
-  if (winnerHero && winnerHero.alive) gainExp(ctx, winnerHero, battleExp(b, w));
+  if (winnerHero && winnerHero.alive) {
+    gainExp(ctx, winnerHero, battleExp(b, w));
+    raiseDead(ctx, b, w, winnerHero);
+  }
 
   switch (ab.context.kind) {
     case "monster":
@@ -965,12 +986,18 @@ function payResources(p: PlayerState, cost: Partial<Record<ResourceId, number>> 
   p.res = res;
 }
 
+/** Name of the hero the player's tavern offers next (the one `newHero` creates). */
+export function tavernHeroName(p: PlayerState): string {
+  const faction = p.faction === "neutral" ? "castle" : p.faction;
+  const names = HERO_NAMES[faction];
+  return names[(playerHeroIds(p).length - 1 + names.length) % names.length] ?? "Герой";
+}
+
 /** A new hero of the player standing at `at`: level 1 with a militia, named from HERO_NAMES. */
 export function newHero(state: GameState, p: PlayerState, at: Point): Hero {
   const ids = playerHeroIds(p);
   const faction = p.faction === "neutral" ? "castle" : p.faction;
-  const names = HERO_NAMES[faction];
-  const name = names[(ids.length - 1) % names.length] ?? "Герой";
+  const name = tavernHeroName(p);
   let n = ids.length;
   while (state.heroes[`h${p.seat}-${n}`]) n++;
   const militia = REVIVE_ARMY[faction];

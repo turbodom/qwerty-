@@ -1,10 +1,10 @@
-import { ARTIFACTS, SETS, SLOTS, TOWN_PORTAL_COST, armyPower, effectiveStat, expToNext, heroMana, heroSpells, maxMana, maxMovement, setCounts } from "@korony/shared";
+import { ARTIFACTS, HERO_SPEC_BY_NAME, SETS, SLOTS, TOWN_PORTAL_COST, armyPower, effectiveStat, expToNext, heroMana, heroSpells, maxMana, maxMovement, setCounts } from "@korony/shared";
 import type { ArmyStack, ArtifactId, GameState, SetId, SkillId, SlotId, StatKey } from "@korony/shared";
 import { gearTier, heroBodyUrl, skillIconUrl, spellIconUrl } from "../../gfx/artUrls";
 import { artIconUrl, unitIconUrl } from "../../gfx/bake";
 import { mePlayer, myHero, ownerColor } from "../../game/helpers";
 import { fmtNum, t } from "../../i18n";
-import { artifactFx, artifactName, countLabel, setDesc, setName, slotName, spellName, unitName } from "../../i18n/catalog";
+import { artifactFx, artifactName, countLabel, setDesc, setName, skillLevelLabel, skillName, slotName, specDesc, specName, spellName, unitName } from "../../i18n/catalog";
 import type { I18nKey } from "../../i18n";
 import { h } from "../dom";
 import { levelUpPanel } from "./levelup";
@@ -62,6 +62,10 @@ export function heroPanel(app: AppApi): PanelSpec {
       h("div", { class: "hero-power" }, h("small", null, t("hero.power")), h("b", { testid: "hero-power" }, fmtNum(armyPower(hero.army)))),
     ),
   );
+  const spec = HERO_SPEC_BY_NAME[hero.name];
+  if (spec) {
+    body.append(h("div", { class: "fx", testid: "hero-spec" }, h("b", null, t("hero.spec", { name: specName(spec) })), ` · ${specDesc(spec)}`));
+  }
   if (me.levelChoices.length > 0) {
     body.append(
       h("button", { class: "btn block", testid: "choose-skill", onClick: () => app.openPanel(levelUpPanel) }, t("hero.chooseSkill")),
@@ -137,6 +141,20 @@ export function heroPanel(app: AppApi): PanelSpec {
       st("spd") > 0 ? h("div", { class: "hero-stat" }, h("span", { class: "hero-stat-ico" }, "»"), h("span", null, t("hero.stat.spd")), h("b", null, `+${st("spd")}`)) : null,
     ),
   );
+  const learned = (Object.entries(hero.skills ?? {}) as [SkillId, number][]).filter(([, n]) => n > 0);
+  if (learned.length > 0) {
+    body.append(
+      h("div", { class: "section-title" }, t("hero.skills")),
+      h(
+        "div",
+        { class: "hero-abilities", testid: "hero-skills" },
+        learned.map(([id, n]) => {
+          const label = t("hero.skillLevel", { name: skillName(id), lvl: skillLevelLabel(n) });
+          return h("div", { class: "hero-ability", title: label }, h("img", { src: skillIconUrl(id), alt: "" }), h("span", null, label));
+        }),
+      ),
+    );
+  }
   const spells = heroSpells(view.state, hero);
   if (spells.length > 0) {
     body.append(

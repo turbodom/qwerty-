@@ -4,7 +4,7 @@ import { baseStats, effectiveStat, effectiveStats, equip, heroPower, maxMovement
 
 function hero(): Hero {
   return {
-    id: "h0", owner: "p0", name: "Эльмира", x: 3, y: 13, mp: 12, level: 1, exp: 0, alive: true,
+    id: "h0", owner: "p0", name: "Тест", x: 3, y: 13, mp: 12, level: 1, exp: 0, alive: true,
     base: baseStats(), equipped: {}, bag: [], army: [{ unit: "pike", count: 20 }, { unit: "archer", count: 10 }],
   };
 }

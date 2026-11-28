@@ -2,6 +2,7 @@ import type { GameState, Hero, MapObject, PlayerId, PlayerState, Point } from ".
 import { isPassable } from "./maps";
 import { CASTLE_INCOME, CITADEL_INCOME, MINE_INCOME, MINE_YIELD, RESOURCE_IDS, WAREHOUSE_YIELD } from "./data/rules";
 import type { ResourceId } from "./data/rules";
+import { heroSpecOf } from "./data/heroes";
 
 /** Reveal radii (in tiles, Euclidean + 0.5 as in the prototype). */
 export const REVEAL_HERO = 4;
@@ -185,6 +186,9 @@ export function income(state: GameState, playerId: PlayerId): number {
   }
   const p = getPlayer(state, playerId);
   if (p?.built.citadel && ownedCastles(state, playerId).length > 0) g += CITADEL_INCOME;
+  for (const h of Object.values(state.heroes)) {
+    if (h.owner === playerId && h.alive) g += heroSpecOf(h.name)?.gold ?? 0;
+  }
   return g;
 }
 

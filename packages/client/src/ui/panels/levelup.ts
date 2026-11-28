@@ -1,6 +1,6 @@
 import { mePlayer, myHero } from "../../game/helpers";
 import { t } from "../../i18n";
-import { skillDesc, skillName } from "../../i18n/catalog";
+import { skillDesc, skillLevelLabel, skillName } from "../../i18n/catalog";
 import { skillIconUrl } from "../../gfx/artUrls";
 import { h } from "../dom";
 import type { AppApi, PanelSpec } from "./types";
@@ -39,7 +39,7 @@ export function levelUpPanel(app: AppApi): PanelSpec {
           },
         },
         h("img", { src: skillIconUrl(id), alt: "" }),
-        h("span", null, `${skillName(id)}: ${skillDesc(id)}`),
+        h("span", null, `${skillName(id)} (${t("level.reach", { lvl: skillLevelLabel((hero.skills?.[id] ?? 0) + 1) })}): ${skillDesc(id)}`),
       ),
     );
   });
