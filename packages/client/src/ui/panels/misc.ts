@@ -1,8 +1,9 @@
 import { musicOn, setMusic, setSound, soundOn } from "../../audio";
-import { QUESTS, armyPower } from "@korony/shared";
+import { QUESTS, armyPower, nextMission } from "@korony/shared";
 import { artUrl } from "../../gfx/artUrls";
 import { LANGS, fmtNum, getLang, setLang, t } from "../../i18n";
 import type { I18nKey } from "../../i18n";
+import { missionName } from "../../i18n/catalog";
 import { h } from "../dom";
 import type { AppApi, PanelFactory, PanelSpec } from "./types";
 
@@ -116,6 +117,8 @@ export function resultPanel(won: boolean): PanelFactory {
     const me = view ? state?.players.find((p) => p.id === view.you) : undefined;
     const hero = view && state ? Object.values(state.heroes).find((x) => x.owner === view.you) : undefined;
     const days = state?.day ?? 0;
+    const mission = state?.mission;
+    const next = mission ? nextMission(mission) : undefined;
     const mines = view && state ? state.objects.filter((o) => o.kind === "mine" && !o.gone && o.owner === view.you).length : 0;
     const quests = me ? QUESTS.filter((q) => me.quests[q.id]).length : 0;
     const stat = (label: string, value: string | number): HTMLElement =>
@@ -140,7 +143,14 @@ export function resultPanel(won: boolean): PanelFactory {
       h(
         "div",
         { class: "result-actions" },
-        app.isLocal()
+        mission && app.isLocal()
+          ? won && next
+            ? h("button", { class: "btn block", testid: "next-mission", onClick: () => app.playMission(next.id) }, t("camp.next", { name: missionName(next.id) }))
+            : won
+              ? h("p", { class: "result-text" }, t("camp.finale"))
+              : h("button", { class: "btn block", testid: "retry-mission", onClick: () => app.playMission(mission) }, t("result.retry"))
+          : null,
+        app.isLocal() && !mission
           ? h("button", { class: "btn block", testid: "new-game", onClick: () => app.newLocalGame() }, won ? t("result.newGame") : t("result.retry"))
           : null,
         h("button", { class: "btn ghost block", testid: "result-lobby", onClick: () => app.toLobby() }, t("result.toLobby")),

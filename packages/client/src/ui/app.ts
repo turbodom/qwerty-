@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import { QUESTS, SHOP_ITEMS, income } from "@korony/shared";
-import type { ActiveBattle, GameAction, GameEvent, PlayerView, Seat, ShopItem, SpellId } from "@korony/shared";
+import type { ActiveBattle, GameAction, GameEvent, MissionId, PlayerView, Seat, ShopItem, SpellId } from "@korony/shared";
 import { ApiError, api, getToken, loadoutFromOwned, setToken } from "../api";
 import type { User } from "../api";
 import { sfx, unlockAudio } from "../audio";
@@ -16,7 +16,7 @@ import { mePlayer, myBattle, myHero, objectAtView, otherHeroes, ownerColor, week
 import { feedbackFromEvents } from "../game/toasts";
 import { fmtNum, onLangChange, t } from "../i18n";
 import { engineText } from "../i18n/catalog";
-import { achievementName, progressPanel } from "./panels/progress";
+import { achievementName, missionPanel, progressPanel } from "./panels/progress";
 import type { ActionResultLike, GameConnection } from "../net/connection";
 import { LocalGame } from "../net/local";
 import { OnlineGame } from "../net/online";
@@ -336,7 +336,7 @@ export class App implements AppApi, ScreenApi, UiHooks {
   // ================= starting / leaving games =================
 
   /** `tutorial`: a fresh game on the small valley against an easy AI, with the tutorial card. */
-  private async startLocal(fresh: boolean, tutorial = false): Promise<void> {
+  private async startLocal(fresh: boolean, tutorial = false, mission?: MissionId): Promise<void> {
     this.closePanel();
     let game = fresh ? null : LocalGame.load();
     if (!game) {
@@ -345,7 +345,8 @@ export class App implements AppApi, ScreenApi, UiHooks {
       if (user && getToken()) loadout = await withTimeout(api.loadout(user), 1500).catch(() => loadout);
       const mapId = tutorial ? TUTORIAL_MAP : chosenAiMap();
       const aiLevel = tutorial ? "easy" : chosenAiLevel();
-      game = LocalGame.create(user ? { name: user.username, mapId, aiLevel, ...(loadout ? { loadout } : {}) } : { mapId, aiLevel });
+      const extra = mission ? { mission } : {};
+      game = LocalGame.create(user ? { name: user.username, mapId, aiLevel, ...extra, ...(loadout ? { loadout } : {}) } : { mapId, aiLevel, ...extra });
       // a new game ends a running tutorial; the tutorial button starts one for this game
       if (tutorial) this.coach.begin(game.snapshot().id);
       else this.coach.stop();
@@ -602,6 +603,9 @@ export class App implements AppApi, ScreenApi, UiHooks {
         { class: "day", testid: "day", title: view.state.week ? t(`week.${view.state.week}.desc`) : t("week.plain.desc") },
         t("top.day", { week: wd.week, day: wd.day }),
         view.state.week ? h("small", { class: "week-ev", testid: "week-event" }, t(`week.${view.state.week}`)) : "",
+        view.state.dayLimit
+          ? h("small", { class: "day-limit", testid: "day-limit" }, t("top.dayLimit", { day: view.state.day, limit: view.state.dayLimit }))
+          : "",
       ),
     );
     if (showTimer) this.top.append(h("span", { class: "timer", id: "timer", title: t("top.timerLabel") }, this.timerText()));
@@ -883,6 +887,23 @@ export class App implements AppApi, ScreenApi, UiHooks {
 
   openProgress(): void {
     this.openPanel(progressPanel);
+  }
+
+  openMission(id: MissionId): void {
+    this.openPanel(missionPanel(id));
+  }
+
+  playMission(id: MissionId): void {
+    const start = (): void => {
+      this.closePanel();
+      if (this.screen === "game") this.leaveGame();
+      void this.startLocal(true, false, id);
+    };
+    if (this.screen !== "game" && LocalGame.savedDay() !== null) {
+      this.openPanel(confirmPanel(t("lobby.newGameConfirm"), start));
+      return;
+    }
+    start();
   }
 
   /** Applies a progress update, saves it and announces new achievements and a finished daily task. */

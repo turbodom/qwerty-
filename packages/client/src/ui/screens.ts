@@ -1,6 +1,6 @@
 /** Full-stage screens: login, lobby and the online waiting room. */
 import { AI_LEVELS, ROOM_CODE_MAX, isAiLevel } from "@korony/shared";
-import type { AiLevel } from "@korony/shared";
+import type { AiLevel, MissionId } from "@korony/shared";
 import type { User } from "../api";
 import { t } from "../i18n";
 import { STORAGE_KEYS, readItem, writeItem } from "../storage";
@@ -9,7 +9,7 @@ import type { AiMapChoice } from "../config";
 import { artUrl } from "../gfx/artUrls";
 import { h } from "./dom";
 import { settingsBlock } from "./panels/misc";
-import { dailyCard } from "./panels/progress";
+import { campaignCard, dailyCard } from "./panels/progress";
 
 export interface ScreenApi {
   user(): User | null;
@@ -27,6 +27,7 @@ export interface ScreenApi {
   resumeOnline(): void;
   openShop(): void;
   openProgress(): void;
+  openMission(id: MissionId): void;
   openWorld(): void;
   cancelOnline(): void;
   rerender(): void;
@@ -279,7 +280,8 @@ export function lobbyScreen(api: ScreenApi): HTMLElement {
     ),
   );
 
-  // daily task, achievements and records
+  // the campaign, the daily task, achievements and records
+  inner.append(campaignCard((id) => api.openMission(id)));
   inner.append(dailyCard(() => api.openProgress()));
 
   // the shared seasonal world

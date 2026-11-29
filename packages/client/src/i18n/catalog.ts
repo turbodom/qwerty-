@@ -4,10 +4,10 @@
  * (toasts and action errors). `@korony/shared` stays Russian-only; Russian is returned unchanged.
  */
 import {
-  ARTIFACTS, BUILDINGS, HERO_SPECS, CLAN_CREATE_COST, FORTIFY_COST, MAX_ARMY_STACKS, QUESTS, SETS, SKILLS, SLOTS, SPELLS, STAT_NAMES, UNITS,
+  ARTIFACTS, BUILDINGS, HERO_SPECS, MISSION_BY_ID, CLAN_CREATE_COST, FORTIFY_COST, MAX_ARMY_STACKS, QUESTS, SETS, SKILLS, SLOTS, SPELLS, STAT_NAMES, UNITS,
 } from "@korony/shared";
 import type {
-  ArtifactDef, ArtifactId, BuildingId, HeroSpecId, QuestId, SetId, ShopItem, SkillId, SlotId, SpellId, StatKey, UnitId,
+  ArtifactDef, ArtifactId, BuildingId, HeroSpecId, MissionId, QuestId, SetId, ShopItem, SkillId, SlotId, SpellId, StatKey, UnitId,
 } from "@korony/shared";
 import { getLang } from "./index";
 
@@ -162,6 +162,36 @@ export function specName(id: HeroSpecId): string {
 
 export function specDesc(id: HeroSpecId): string {
   return en() ? EN_SPECS[id].desc : HERO_SPECS[id].desc;
+}
+
+const EN_MISSIONS: Record<MissionId, { name: string; intro: string; goal: string }> = {
+  border: {
+    name: "The Borderland",
+    intro: "The necromancer Morgot has crossed into the Valley. Elmira gathers a militia in the last castle of the south. If the Valley falls, nothing will stop the Wasteland.",
+    goal: "Capture Morgot's castle or defeat his hero.",
+  },
+  deadlands: {
+    name: "The Deadlands",
+    intro: "Morgot has fallen back to the Deadlands and is raising a new army. Time is short: his host grows every week. Strike before he regains his strength.",
+    goal: "Win by day 60.",
+  },
+  throne: {
+    name: "Throne of the Wasteland",
+    intro: "The last Necropolis fortress stands at the edge of a vast Wasteland. Morgot has gathered everything he has left, and his allies pay him in gold. This is the decisive battle.",
+    goal: "Defeat the hard opponent on a large map by day 90.",
+  },
+};
+
+export function missionName(id: MissionId): string {
+  return en() ? EN_MISSIONS[id].name : MISSION_BY_ID[id].name;
+}
+
+export function missionIntro(id: MissionId): string {
+  return en() ? EN_MISSIONS[id].intro : MISSION_BY_ID[id].intro;
+}
+
+export function missionGoal(id: MissionId): string {
+  return en() ? EN_MISSIONS[id].goal : MISSION_BY_ID[id].goal;
 }
 
 /** Skill level as a roman numeral (I, II, III). */
@@ -352,6 +382,8 @@ const EN_PATTERNS: readonly [RegExp, (m: RegExpMatchArray) => string | null][] =
   [/^Героев не больше (\d+)$/, (m) => `At most ${m[1] ?? ""} heroes`],
   [/^В таверне нанят герой (.+)\. Он ждёт у замка\.$/, (m) => `${m[1] ?? ""} joins you from the tavern and waits next to the castle.`],
   [/^(.+) вернулся в замок$/, (m) => `${m[1] ?? ""} is back in the castle`],
+  [/^До конца миссии дней: (\d+)$/, (m) => `Days left in the mission: ${m[1] ?? ""}`],
+  [/^(.+): поражение\. Срок миссии \((\d+) дней\) истёк\.$/, (m) => `${m[1] ?? ""}: defeat. The mission's ${m[2] ?? ""} days are over.`],
   [/^Некромантия: поднято скелетов (\d+)$/, (m) => `Necromancy: ${m[1] ?? ""} skeletons raised`],
   [/^Колодец: \+(\d+) шага, мана восстановлена$/, (m) => `Well: +${m[1] ?? ""} steps, mana restored`],
   [/^(.+) вернулся в замок и снова готов к походу\.$/, (m) => `${m[1] ?? ""} is back in the castle and ready to march.`],

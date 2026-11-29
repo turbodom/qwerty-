@@ -1,5 +1,5 @@
-import { applyAction, createGame, eventsForPlayer, playerView } from "@korony/shared";
-import type { AiLevel, GameAction, GameState, PlayerLoadout, PlayerView } from "@korony/shared";
+import { MISSION_BY_ID, applyAction, createGame, eventsForPlayer, playerView } from "@korony/shared";
+import type { AiLevel, GameAction, GameState, MissionId, PlayerLoadout, PlayerView } from "@korony/shared";
 import { DEFAULT_MAP_ID } from "../config";
 import { STORAGE_KEYS, defaultStorage, readJson, removeItem, writeJson } from "../storage";
 import type { KeyValueStorage } from "../storage";
@@ -22,6 +22,8 @@ export interface LocalGameOptions {
   mapId?: string;
   /** AI difficulty (default "normal"). */
   aiLevel?: AiLevel;
+  /** Campaign mission: its map, seed and difficulty replace mapId, seed and aiLevel. */
+  mission?: MissionId;
   store?: KeyValueStorage;
 }
 
@@ -71,13 +73,16 @@ export class LocalGame implements GameConnection {
   /** New game with a fresh random seed (or the given one); saved immediately. */
   static create(opts: LocalGameOptions = {}): LocalGame {
     const store = opts.store ?? defaultStorage();
-    const seed = opts.seed ?? randomSeed();
+    const mission = opts.mission ? MISSION_BY_ID[opts.mission] : undefined;
+    const seed = mission?.seed ?? opts.seed ?? randomSeed();
     const human = { id: LOCAL_HUMAN_ID, name: opts.name?.trim() || "Игрок", isAI: false } as const;
+    const aiLevel = mission?.aiLevel ?? opts.aiLevel;
     const state = createGame({
-      id: `local-${seed.toString(36)}`,
-      mapId: opts.mapId ?? DEFAULT_MAP_ID,
+      id: `local-${mission ? `${mission.id}-` : ""}${(opts.seed ?? randomSeed()).toString(36)}`,
+      mapId: mission?.mapId ?? opts.mapId ?? DEFAULT_MAP_ID,
       seed,
-      ...(opts.aiLevel ? { aiLevel: opts.aiLevel } : {}),
+      ...(aiLevel ? { aiLevel } : {}),
+      ...(mission ? { mission: mission.id } : {}),
       players: [opts.loadout ? { ...human, loadout: opts.loadout } : human, { id: LOCAL_AI_ID, name: "ИИ", isAI: true }],
     });
     const game = new LocalGame(state, store);

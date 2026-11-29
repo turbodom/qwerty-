@@ -30,6 +30,8 @@ import type { UnitId } from "./data/units";
 import { UNITS, UPGRADES } from "./data/units";
 import { mapStart } from "./maps";
 import { resolveMap } from "./mapgen";
+import { DAY_LIMIT_WARN, MISSION_BY_ID, isMissionId } from "./data/campaign";
+import type { MissionDef, MissionId } from "./data/campaign";
 import { effectiveStats, equip, heroMana, maxMana, maxMovement, mergeArmy, openSkills, pickUp, unequip } from "./hero";
 import {
   emptyExplored, findPath, getPlayer, guardOf, heroAt, heroesOf, income, isExplored, objectAt, ownedCastles, playerHeroIds,
@@ -52,6 +54,8 @@ export interface CreateGameOptions {
   players: [PlayerSetup, PlayerSetup];
   /** Difficulty of the AI players (default "normal"). */
   aiLevel?: AiLevel;
+  /** Campaign mission: its rules (day limit, start bonuses) are applied on top of the map. */
+  mission?: MissionId;
 }
 
 /** Difficulty rules for a player: the AI follows the game's level, humans always play the plain game. */
@@ -250,8 +254,40 @@ export function createGame(opts: CreateGameOptions): GameState {
     log: [`${map.name}: партия началась`],
   };
   if (isAiLevel(opts.aiLevel) && opts.aiLevel !== "normal") state.aiLevel = opts.aiLevel;
+  if (opts.mission && isMissionId(opts.mission)) applyMission(state, MISSION_BY_ID[opts.mission]);
   revealAll(state);
   return state;
+}
+
+/** A mission's start bonuses for the humans, the AI's extra gold and the day limit. */
+function applyMission(state: GameState, m: MissionDef): void {
+  state.mission = m.id;
+  if (m.dayLimit) state.dayLimit = m.dayLimit;
+  for (const p of state.players) {
+    if (p.isAI) {
+      p.gold += m.aiGold ?? 0;
+      continue;
+    }
+    p.gold += m.bonusGold ?? 0;
+    const res = { ...(p.res ?? {}) };
+    for (const r of RESOURCE_IDS) res[r] = (res[r] ?? 0) + (m.bonusRes?.[r] ?? 0);
+    p.res = res;
+    const hero = state.heroes[p.heroId];
+    if (hero && m.bonusArmy) hero.army = mergeArmy([...hero.army, ...copyArmy(m.bonusArmy)]).slice(0, MAX_ARMY_STACKS);
+  }
+}
+
+/** After the mission's last day every human still playing loses; near the end a warning counts the days down. */
+function checkDayLimit(ctx: Ctx): void {
+  const { state } = ctx;
+  const limit = state.dayLimit;
+  if (!limit || state.winner !== null) return;
+  for (const p of state.players) {
+    if (p.isAI || p.defeated) continue;
+    const left = limit - state.day + 1;
+    if (left <= 0) defeat(ctx, p.id, `Срок миссии (${limit} дней) истёк.`);
+    else if (left <= DAY_LIMIT_WARN) toast(ctx, `До конца миссии дней: ${left}`, p.id);
+  }
 }
 
 // ================= quests / experience / defeat =================
@@ -845,6 +881,7 @@ function endOfDay(ctx: Ctx): void {
     toast(ctx, "Новая неделя! В замке новые войска.");
   }
   checkHomeless(ctx);
+  checkDayLimit(ctx);
   if (state.winner !== null) return;
   reviveHeroes(ctx);
   for (const p of live) {

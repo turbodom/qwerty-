@@ -1,4 +1,4 @@
-import type { GameAction, PlayerView, ShopItem } from "@korony/shared";
+import type { GameAction, MissionId, PlayerView, ShopItem } from "@korony/shared";
 import type { User } from "../../api";
 import type { ActionResultLike } from "../../net/connection";
 
@@ -21,6 +21,8 @@ export interface AppApi {
   /** Online only: asks for confirmation, then gives the match up. */
   surrender(): void;
   newLocalGame(): void;
+  /** Starts a campaign mission (asks first when a saved game would be replaced). */
+  playMission(id: MissionId): void;
   goLogin(): void;
 }
 
