@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import {
-  ARTIFACTS, CHEST_GOLD, MINE_INCOME, MINE_YIELD, REVEAL_HERO, SHRINE_EXP, WELL_MP, campStack, approx, guardOf, revealDisc,
+  ALTAR_COST, ARTIFACTS, CHEST_GOLD, WANDERER_EXP, WANDERER_GOLD, MINE_INCOME, MINE_YIELD, REVEAL_HERO, SHRINE_EXP, WELL_MP, campStack, approx, guardOf, revealDisc,
 } from "@korony/shared";
 import type { GameEvent, GameState, Hero, MapObject, PlayerView, Point } from "@korony/shared";
 import { sfx } from "../audio";
@@ -398,6 +398,9 @@ export class MapScene extends Phaser.Scene {
         if (o.site === "shrine") place(TEX.shrine, cx, cy);
         else if (o.site === "well") place(TEX.well, cx, cy);
         else if (o.site === "camp") place((o.stock ?? 0) > 0 ? TEX.camp : TEX.campEmpty, cx, cy);
+        else if (o.site === "wanderer") place((o.stock ?? 0) > 0 ? TEX.wanderer : TEX.wandererGone, cx, cy);
+        else if (o.site === "altar") place((o.stock ?? 0) > 0 ? TEX.altar : TEX.altarUsed, cx, cy);
+        else if (o.site === "watchtower") place(TEX.watchtower, cx, cy);
         break;
       case "artifact":
         if (o.artifact) place(artKey(o.artifact), cx, cy);
@@ -744,6 +747,9 @@ export class MapScene extends Phaser.Scene {
           if ((o.stock ?? 0) <= 0 || !stack) return t("hint.target.campEmpty");
           return t("hint.target.camp", { count: stack.count, unit: unitName(stack.unit).toLowerCase() });
         }
+        if (o.site === "wanderer") return (o.stock ?? 0) > 0 ? t("hint.target.wanderer", { gold: fmtNum(WANDERER_GOLD), exp: WANDERER_EXP }) : t("hint.target.wandererGone");
+        if (o.site === "altar") return (o.stock ?? 0) > 0 ? t("hint.target.altar", { gold: fmtNum(ALTAR_COST) }) : t("hint.target.altarUsed");
+        if (o.site === "watchtower") return t("hint.target.watchtower");
         return "";
       }
       case "artifact": {

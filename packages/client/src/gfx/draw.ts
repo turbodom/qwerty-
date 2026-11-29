@@ -566,3 +566,127 @@ export function drawCamp(ctx: Ctx, cx: number, cy: number, empty: boolean): void
   ctx.fillStyle = "#4a3324";
   ctx.fillRect(cx + 8, cy + 12, 10, 2);
 }
+
+/** Wanderer: a hooded traveller with a staff and a bundle, by a small fire. */
+export function drawWanderer(ctx: Ctx, cx: number, cy: number, gone: boolean): void {
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 12, 14, 4, 0, 0, TAU);
+  ctx.fill();
+  if (!gone) {
+    // cloak
+    ctx.fillStyle = "#5b4a3a";
+    ctx.beginPath();
+    ctx.moveTo(cx - 9, cy + 12);
+    ctx.quadraticCurveTo(cx - 7, cy - 6, cx - 1, cy - 12);
+    ctx.quadraticCurveTo(cx + 5, cy - 6, cx + 6, cy + 12);
+    ctx.closePath();
+    ctx.fill();
+    // hood shadow and face
+    ctx.fillStyle = "#2b2219";
+    ctx.beginPath();
+    ctx.arc(cx - 1, cy - 9, 4, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = "#c9a27e";
+    ctx.beginPath();
+    ctx.arc(cx, cy - 8.5, 1.8, 0, TAU);
+    ctx.fill();
+    // staff
+    ctx.strokeStyle = "#8a6a3a";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cx + 9, cy + 12);
+    ctx.lineTo(cx + 7, cy - 16);
+    ctx.stroke();
+    ctx.fillStyle = "#f0d38a";
+    ctx.beginPath();
+    ctx.arc(cx + 7, cy - 17, 2, 0, TAU);
+    ctx.fill();
+  }
+  // campfire
+  ctx.fillStyle = "#3a2a1a";
+  ctx.fillRect(cx - 17, cy + 10, 9, 2);
+  ctx.fillStyle = gone ? "#555" : "#e67e22";
+  ctx.beginPath();
+  ctx.moveTo(cx - 16, cy + 10);
+  ctx.lineTo(cx - 12.5, cy + (gone ? 7 : 1));
+  ctx.lineTo(cx - 9, cy + 10);
+  ctx.closePath();
+  ctx.fill();
+}
+
+/** Altar of treasures: a stone table with a golden chalice and a warm glow (dimmed once used). */
+export function drawAltar(ctx: Ctx, cx: number, cy: number, used: boolean): void {
+  if (!used) {
+    const glow = ctx.createRadialGradient(cx, cy - 6, 1, cx, cy - 6, 18);
+    glow.addColorStop(0, "rgba(255,200,90,.7)");
+    glow.addColorStop(1, "rgba(255,200,90,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 6, 18, 0, TAU);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#4a443c";
+  ctx.fillRect(cx - 15, cy + 8, 30, 6);
+  ctx.fillStyle = "#6e665a";
+  ctx.fillRect(cx - 11, cy - 2, 22, 11);
+  ctx.fillStyle = "#8a8172";
+  ctx.fillRect(cx - 13, cy - 4, 26, 3);
+  ctx.fillStyle = "#3b352e";
+  ctx.fillRect(cx - 7, cy + 1, 3, 6);
+  ctx.fillRect(cx + 4, cy + 1, 3, 6);
+  // chalice
+  ctx.fillStyle = used ? "#7d7461" : "#e2b64a";
+  ctx.beginPath();
+  ctx.moveTo(cx - 5, cy - 14);
+  ctx.lineTo(cx + 5, cy - 14);
+  ctx.quadraticCurveTo(cx + 4, cy - 8, cx + 1, cy - 8);
+  ctx.lineTo(cx + 1, cy - 6);
+  ctx.lineTo(cx + 3, cy - 4);
+  ctx.lineTo(cx - 3, cy - 4);
+  ctx.lineTo(cx - 1, cy - 6);
+  ctx.lineTo(cx - 1, cy - 8);
+  ctx.quadraticCurveTo(cx - 4, cy - 8, cx - 5, cy - 14);
+  ctx.fill();
+  if (!used) {
+    ctx.fillStyle = "#c0392b";
+    ctx.beginPath();
+    ctx.arc(cx, cy - 11, 1.6, 0, TAU);
+    ctx.fill();
+  }
+}
+
+/** Watchtower: a tall timber tower on stone feet with a lookout roof and a banner. */
+export function drawWatchtower(ctx: Ctx, cx: number, cy: number): void {
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 13, 13, 4, 0, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = "#5c5750";
+  ctx.fillRect(cx - 9, cy + 6, 18, 7);
+  ctx.strokeStyle = "#6b4a2a";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 7, cy + 6);
+  ctx.lineTo(cx - 4, cy - 12);
+  ctx.moveTo(cx + 7, cy + 6);
+  ctx.lineTo(cx + 4, cy - 12);
+  ctx.moveTo(cx - 6, cy);
+  ctx.lineTo(cx + 5, cy - 7);
+  ctx.moveTo(cx + 6, cy);
+  ctx.lineTo(cx - 5, cy - 7);
+  ctx.stroke();
+  ctx.fillStyle = "#7a5530";
+  ctx.fillRect(cx - 8, cy - 15, 16, 4);
+  ctx.fillStyle = "#94592a";
+  ctx.beginPath();
+  ctx.moveTo(cx - 10, cy - 15);
+  ctx.lineTo(cx, cy - 23);
+  ctx.lineTo(cx + 10, cy - 15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#3a2a1a";
+  ctx.fillRect(cx - 0.6, cy - 30, 1.4, 8);
+  ctx.fillStyle = "#d9a946";
+  ctx.fillRect(cx + 0.8, cy - 30, 6, 4);
+}

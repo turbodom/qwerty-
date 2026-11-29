@@ -6,7 +6,7 @@ import {
   ARTIFACT_IDS, BUILDING_IDS, SKILLS, SKILL_IDS, SLOTS, START_GROWTH, UNIT_IDS,
   activeStack, applyAction, battleOf, chooseAiBattleAction, createGame, createRng, eventsForPlayer, forceEndDay,
   effectiveStat, getPlayer, heroCastle, heroMana, heroSpecOf, heroSpells, maxMana, openSkills, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
-  playerView, reveal, MISSIONS, nextMission,
+  playerView, reveal, MISSIONS, nextMission, NECROMANCY, HERO_SPECS,
 } from "../src";
 
 // ================= helpers =================
@@ -658,7 +658,7 @@ describe("castle economy and hero screen", () => {
     expect(heroSpecOf("Кто-то")).toBeUndefined();
   });
 
-  it("necromancy raises a tenth of the beaten creatures, a fifth for Моргот", () => {
+  it("necromancy raises a share of the beaten creatures, double for Моргот", () => {
     const s = newGame(23, [HUMAN, HUMAN1]);
     const h1 = s.heroes["h1"]!;
     expect(h1.name).toBe("Моргот");
@@ -671,7 +671,7 @@ describe("castle economy and hero screen", () => {
     if (isInBattle(s, "p1")) must(s, "p1", { type: "autoBattle" });
     expect(m.gone).toBe(true);
     const raised = h1.army.find((a) => a.unit === "skeleton")?.count ?? 0;
-    expect(raised).toBe(Math.floor(monsters * 0.2));
+    expect(raised).toBe(Math.floor(monsters * (NECROMANCY + HERO_SPECS.bones.necro!)));
   });
 
   it("a skill is offered at most three times", () => {

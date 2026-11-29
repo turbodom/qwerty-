@@ -91,6 +91,8 @@ export interface PlayerState {
   defeated: boolean;
   /** Day on which the player lost the last castle (cleared when a castle is taken back). */
   homelessSince?: number;
+  /** A site (wanderer, altar) waits for the player's choice; cleared by the choice or by moving on. */
+  siteChoice?: string;
   banner?: string;
 }
 
@@ -139,6 +141,10 @@ export type GameAction =
   /** Tavern: a new hero next to the castle. */
   | { type: "hireHero" }
   | { type: "townPortal" }
+  /** Answer to a site's offer (PlayerState.siteChoice): 0 the first option, 1 the second. */
+  | { type: "siteChoice"; option: 0 | 1 }
+  /** Market: buy or sell `amount` units of a resource. */
+  | { type: "trade"; res: ResourceId; amount: number; sell?: boolean }
   /** Makes another own hero the active one. */
   | { type: "selectHero"; hero: string };
 

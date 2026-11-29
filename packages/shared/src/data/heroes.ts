@@ -17,7 +17,7 @@ export interface HeroSpecDef {
 
 export const HERO_SPECS: Record<HeroSpecId, HeroSpecDef> = {
   archery: { id: "archery", name: "Командир", desc: "+10% урона всем отрядам", stats: { dmgPct: 10 } },
-  bones: { id: "bones", name: "Повелитель костей", desc: "некромантия поднимает вдвое больше скелетов", necro: 0.1 },
+  bones: { id: "bones", name: "Повелитель костей", desc: "некромантия поднимает вдвое больше скелетов", necro: 0.05 },
   tactics: { id: "tactics", name: "Тактик", desc: "+1 к скорости всех отрядов", stats: { spd: 1 } },
   sorcery: { id: "sorcery", name: "Боевой маг", desc: "+1 к магии: сильнее заклинания и больше маны", stats: { pow: 1 } },
   treasury: { id: "treasury", name: "Казначей", desc: "+250 золота в день", gold: 250 },
@@ -45,7 +45,7 @@ export function heroSpecOf(name: string): HeroSpecDef | undefined {
 }
 
 /** Share of the creatures killed in a won battle that a necropolis hero raises as skeletons. */
-export const NECROMANCY = 0.1;
+export const NECROMANCY = 0.05;
 
 /** A skill can be learned at most this many times (levels I, II, III). */
 export const MAX_SKILL_LEVEL = 3;

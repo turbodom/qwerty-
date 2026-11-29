@@ -1,7 +1,7 @@
-import { BUILDINGS, FACTION_UNITS, HERO_COST, HERO_SPEC_BY_NAME, MAX_HEROES, RESOURCE_IDS, UNITS, heroCastle, playerHeroIds, tavernHeroName } from "@korony/shared";
+import { BUILDINGS, FACTION_UNITS, HERO_COST, HERO_SPEC_BY_NAME, MARKET_PRICES, MAX_HEROES, RESOURCE_IDS, UNITS, heroCastle, playerHeroIds, tavernHeroName } from "@korony/shared";
 import type { BuildingId } from "@korony/shared";
 import type { UnitId } from "@korony/shared";
-import { buildingIconUrl, cityStage, cityUrl } from "../../gfx/artUrls";
+import { artUrl, buildingIconUrl, cityStage, cityUrl } from "../../gfx/artUrls";
 import { unitIconUrl } from "../../gfx/bake";
 import {
   buildReason, factionBuildings, hireHeroReason, hireInfo, mePlayer, myHero, ownerColor, upgradeInfo,
@@ -163,6 +163,38 @@ export function castlePanel(app: AppApi): PanelSpec {
         t("castle.hireHero", { cost: fmtNum(HERO_COST) }),
       ),
     );
+  }
+
+  // market: buy or sell a resource for gold
+  if (me.built.market) {
+    body.append(h("div", { class: "section-title" }, t("castle.market")));
+    for (const res of RESOURCE_IDS) {
+      const price = MARKET_PRICES[res];
+      const have = me.res?.[res] ?? 0;
+      body.append(
+        h(
+          "div",
+          { class: "item-row market-row", testid: `market-${res}` },
+          h("img", { src: artUrl(`res-${res}`), alt: "" }),
+          h(
+            "div",
+            { class: "grow" },
+            h("b", null, `${t(`res.${res}` as I18nKey)}: ${fmtNum(have)}`),
+            h("div", { class: "fx" }, t("castle.marketPrices", { buy: fmtNum(price.buy), sell: fmtNum(price.sell) })),
+          ),
+          h(
+            "button",
+            { class: "btn ghost small", testid: `buy-${res}`, disabled: me.gold < price.buy, onClick: () => void app.act({ type: "trade", res, amount: 1 }) },
+            t("castle.buy"),
+          ),
+          h(
+            "button",
+            { class: "btn ghost small", testid: `sell-${res}`, disabled: have < 1, onClick: () => void app.act({ type: "trade", res, amount: 1, sell: true }) },
+            t("castle.sell"),
+          ),
+        ),
+      );
+    }
   }
 
   // forge upgrades

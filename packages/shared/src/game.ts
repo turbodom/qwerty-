@@ -7,7 +7,7 @@ import type {
 import type { ArtifactId, SlotId } from "./data/artifacts";
 import { ARTIFACTS, DROP_POOL, RARITY_NAMES, artifactFxText } from "./data/artifacts";
 import type { BuildingId } from "./data/buildings";
-import { BUILDINGS } from "./data/buildings";
+import { BUILDINGS, MARKET_PRICES } from "./data/buildings";
 import { BUILDING_GROWTH, FACTION_UNITS, HIRE_REQUIRES, START_GROWTH, isNewWeek, weekOf, weeklyGrowth } from "./data/growth";
 import type { QuestId } from "./data/quests";
 import { QUESTS } from "./data/quests";
@@ -17,7 +17,8 @@ import {
 } from "./data/rules";
 import type { AiLevel, AiLevelRule, ResourceId } from "./data/rules";
 import {
-  PLENTY_GROWTH, SHRINE_EXP, WEEK_EVENTS, campStack, WEEK_EVENT_IDS, WELL_MP, WOLVES_GROWTH,
+  ALTAR_COST, PLENTY_GROWTH, SHRINE_EXP, WANDERER_EXP, WANDERER_GOLD, WATCHTOWER_RADIUS, WEEK_EVENTS, campStack,
+  WEEK_EVENT_IDS, WELL_MP, WOLVES_GROWTH,
 } from "./data/sites";
 import type { WeekEventId } from "./data/sites";
 import type { SkillId } from "./data/skills";
@@ -35,7 +36,7 @@ import type { MissionDef, MissionId } from "./data/campaign";
 import { effectiveStats, equip, heroMana, maxMana, maxMovement, mergeArmy, openSkills, pickUp, unequip } from "./hero";
 import {
   emptyExplored, findPath, getPlayer, guardOf, heroAt, heroesOf, income, isExplored, objectAt, ownedCastles, playerHeroIds,
-  resourceIncome, resourceOf, reveal, revealAll, terrainOk,
+  resourceIncome, resourceOf, reveal, revealAll, revealDisc, terrainOk,
 } from "./map";
 import {
   AUTO_RESOLVE_LIMIT, activeStack, applyAiBattleAction, applyBattleAction, autoResolve, battleExp, battleLayoutSeed,
@@ -214,7 +215,7 @@ export function createGame(opts: CreateGameOptions): GameState {
     if (d.site) {
       o.site = d.site;
       o.visits = {};
-      if (d.site === "camp") o.stock = 1;
+      if (d.site === "camp" || d.site === "wanderer" || d.site === "altar") o.stock = 1;
     }
     return o;
   });
@@ -766,7 +767,62 @@ function visitSite(ctx: Ctx, p: PlayerState, hero: Hero, o: MapObject): void {
       toast(ctx, `Наёмники присоединились: ${st.count} ${UNITS[st.unit].name.toLowerCase()}`, p.id);
       return;
     }
+    case "wanderer":
+    case "altar":
+      if ((o.stock ?? 0) <= 0) {
+        toast(ctx, o.site === "wanderer" ? "Странник уже ушёл своей дорогой." : "Алтарь пуст.", p.id);
+        return;
+      }
+      if (p.isAI) {
+        // the AI takes the gold from a wanderer, and pays at an altar only when it is rich
+        if (o.site === "wanderer") resolveSiteChoice(ctx, p, hero, o, 0);
+        else if (p.gold >= ALTAR_COST * 2) resolveSiteChoice(ctx, p, hero, o, 0);
+        return;
+      }
+      p.siteChoice = o.id;
+      toast(ctx, o.site === "wanderer" ? "Странник предлагает выбор." : "Алтарь сокровищ ждёт подношения.", p.id);
+      return;
+    case "watchtower":
+      p.explored = revealDisc(p.explored, state.cols, state.rows, o.x, o.y, WATCHTOWER_RADIUS);
+      visits[hero.id] = state.day;
+      toast(ctx, "С башни видно далеко вокруг.", p.id);
+      return;
   }
+}
+
+/** Option 0 takes the offer (wanderer: gold, altar: pay for an artifact); option 1 takes the other (wanderer: experience, altar: leave). */
+function resolveSiteChoice(ctx: Ctx, p: PlayerState, hero: Hero, o: MapObject, option: 0 | 1): string | null {
+  const { state } = ctx;
+  if (o.site === "wanderer") {
+    delete p.siteChoice;
+    o.stock = 0;
+    (o.visits ??= {})[hero.id] = state.day;
+    if (option === 0) {
+      addGold(ctx, p, WANDERER_GOLD, "site");
+      toast(ctx, `Странник: +${formatGold(WANDERER_GOLD)} золота`, p.id);
+    } else {
+      toast(ctx, `Странник: +${WANDERER_EXP} опыта`, p.id);
+      gainExp(ctx, hero, WANDERER_EXP);
+    }
+    return null;
+  }
+  if (o.site === "altar") {
+    if (option === 1) {
+      delete p.siteChoice;
+      return null;
+    }
+    if (p.gold < ALTAR_COST) return "Не хватает золота";
+    const pool = DROP_POOL.filter((id) => !ownedAnywhere(state, id));
+    const id = pool.length > 0 ? pool[ctx.rng.int(0, pool.length - 1)] : undefined;
+    if (!id) return "Алтарю нечего предложить";
+    delete p.siteChoice;
+    o.stock = 0;
+    (o.visits ??= {})[hero.id] = state.day;
+    addGold(ctx, p, -ALTAR_COST, "site");
+    giveArtifact(ctx, hero, id);
+    return null;
+  }
+  return "Здесь нечего выбирать";
 }
 
 /** Picks the event of a new week (weighted by WEEK_EVENTS) and applies its one-off part. */
@@ -951,6 +1007,7 @@ function actMove(to: Point): Handler {
     const first = path[0];
     if (!first) return "Туда не пройти";
     if (tileBusy(state, hero, first.x, first.y)) return "Там уже идёт бой";
+    delete p.siteChoice;
     walk(ctx, p, hero, path);
     return null;
   };
@@ -1066,6 +1123,38 @@ const actHireHero: Handler = (ctx, p) => {
 };
 
 /** Adventure spell: the hero steps into the nearest own castle that has no other hero, for TOWN_PORTAL_COST mana and all movement. */
+function actSiteChoice(option: 0 | 1): Handler {
+  return (ctx, p) => {
+    const { state } = ctx;
+    const err = mapGuard(state, p, true);
+    if (err) return err;
+    const o = state.objects.find((x) => x.id === p.siteChoice);
+    const hero = state.heroes[p.heroId] as Hero;
+    if (!o || o.gone || o.kind !== "site" || o.x !== hero.x || o.y !== hero.y) return "Здесь нечего выбирать";
+    return resolveSiteChoice(ctx, p, hero, o, option);
+  };
+}
+
+function actTrade(res: ResourceId, amount: number, sell: boolean): Handler {
+  return (ctx, p) => {
+    if (!p.built.market) return "Сначала постройте рынок";
+    const price = MARKET_PRICES[res];
+    const have = { ...(p.res ?? {}) };
+    if (sell) {
+      if ((have[res] ?? 0) < amount) return "Не хватает ресурса";
+      have[res] = (have[res] ?? 0) - amount;
+      p.res = have;
+      addGold(ctx, p, price.sell * amount, "trade");
+    } else {
+      if (p.gold < price.buy * amount) return "Не хватает золота";
+      have[res] = (have[res] ?? 0) + amount;
+      p.res = have;
+      addGold(ctx, p, -price.buy * amount, "trade");
+    }
+    return null;
+  };
+}
+
 const actTownPortal: Handler = (ctx, p) => {
   const { state } = ctx;
   const err = mapGuard(state, p);
@@ -1238,6 +1327,8 @@ function handlerFor(action: GameAction): Handler {
     case "autoBattle": return actAutoBattle;
     case "hireHero": return actHireHero;
     case "townPortal": return actTownPortal;
+    case "siteChoice": return actSiteChoice(action.option);
+    case "trade": return actTrade(action.res, action.amount, !!action.sell);
     case "selectHero": return actSelectHero(action.hero);
   }
 }

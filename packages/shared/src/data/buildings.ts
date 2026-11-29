@@ -1,6 +1,6 @@
 import type { ResourceId } from "./rules";
 
-export type BuildingId = "griffinTower" | "mageGuild" | "mageTower" | "forge" | "tavern" | "warehouse" | "fort" | "citadel";
+export type BuildingId = "griffinTower" | "mageGuild" | "mageTower" | "forge" | "tavern" | "warehouse" | "market" | "fort" | "citadel";
 
 export interface BuildingDef {
   id: BuildingId;
@@ -24,6 +24,7 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
   forge: { id: "forge", name: "Кузница", cost: 1000, desc: "позволяет улучшать отряды" },
   tavern: { id: "tavern", name: "Таверна", cost: 1000, res: { metal: 5 }, desc: "можно нанять второго героя" },
   warehouse: { id: "warehouse", name: "Склад", cost: 2000, res: { metal: 5 }, desc: "+2 металла и +1 кристалл в день" },
+  market: { id: "market", name: "Рынок", cost: 1500, desc: "обмен золота на металл и кристаллы и обратно" },
   fort: { id: "fort", name: "Форт", cost: 2500, res: { metal: 10 }, desc: "+50% прироста войск, гарнизон растёт вдвое быстрее" },
   citadel: {
     id: "citadel", name: "Цитадель", cost: 5000, res: { metal: 10, crystal: 5 }, requires: "fort",
@@ -32,3 +33,9 @@ export const BUILDINGS: Record<BuildingId, BuildingDef> = {
 };
 
 export const BUILDING_IDS = Object.keys(BUILDINGS) as BuildingId[];
+
+/** Market prices in gold for one unit of a resource: buying costs `buy`, selling gives `sell`. */
+export const MARKET_PRICES: Record<ResourceId, { buy: number; sell: number }> = {
+  metal: { buy: 250, sell: 100 },
+  crystal: { buy: 500, sell: 200 },
+};
