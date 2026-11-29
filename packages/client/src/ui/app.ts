@@ -9,11 +9,14 @@ import { heroPortraitUrl, unitPicUrl } from "../gfx/artUrls";
 import { bridge } from "../game/bridge";
 import type { BattleBarState, UiHooks } from "../game/bridge";
 import type { BattleReport, LogLine } from "../game/battleLog";
+import { dayKey, loadProgress, recordBattle, recordGame, recordState, saveProgress } from "../game/progress";
+import type { Progress, ProgressChange } from "../game/progress";
 import { Director } from "../game/director";
 import { mePlayer, myBattle, myHero, objectAtView, otherHeroes, ownerColor, weekDay } from "../game/helpers";
 import { feedbackFromEvents } from "../game/toasts";
 import { fmtNum, onLangChange, t } from "../i18n";
 import { engineText } from "../i18n/catalog";
+import { achievementName, progressPanel } from "./panels/progress";
 import type { ActionResultLike, GameConnection } from "../net/connection";
 import { LocalGame } from "../net/local";
 import { OnlineGame } from "../net/online";
@@ -534,9 +537,11 @@ export class App implements AppApi, ScreenApi, UiHooks {
     if (this.conn?.kind === "local") this.coach.update(view, events, !inBattle);
     if (view.state.winner !== null) this.coach.stop();
 
+    if (view.state.winner === null && !inBattle) this.trackProgress((p, date) => recordState(p, view, date));
     if (view.state.winner !== null && !this.resultShown) {
       this.resultShown = true;
       const won = view.state.winner === view.you;
+      this.trackProgress((p, date) => recordGame(p, view, won, date));
       sfx(won ? "win" : "lose");
       if (this.conn?.kind === "local") LocalGame.clearSave();
       this.openPanel(resultPanel(won));
@@ -872,7 +877,22 @@ export class App implements AppApi, ScreenApi, UiHooks {
   }
 
   showBattleReport(report: BattleReport, foe: string): void {
+    this.trackProgress((p, date) => recordBattle(p, report, date));
     this.openPanel(battleReportPanel(report, foe));
+  }
+
+  openProgress(): void {
+    this.openPanel(progressPanel);
+  }
+
+  /** Applies a progress update, saves it and announces new achievements and a finished daily task. */
+  private trackProgress(update: (p: Progress, date: string) => ProgressChange): void {
+    const now = new Date();
+    const p = loadProgress(now);
+    const ch = update(p, dayKey(now));
+    saveProgress(p);
+    for (const id of ch.achievements) this.toast(t("ach.unlocked", { name: achievementName(id) }), "reward");
+    if (ch.dailyDone) this.toast(t("daily.doneToast", { n: p.streak }), "reward");
   }
 
   setBattleBar(state: BattleBarState | null): void {
