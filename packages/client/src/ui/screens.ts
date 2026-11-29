@@ -9,6 +9,7 @@ import type { AiMapChoice } from "../config";
 import { artUrl } from "../gfx/artUrls";
 import { h } from "./dom";
 import { settingsBlock } from "./panels/misc";
+import { dailyCard } from "./panels/progress";
 
 export interface ScreenApi {
   user(): User | null;
@@ -25,6 +26,7 @@ export interface ScreenApi {
   playOnline(code?: string): void;
   resumeOnline(): void;
   openShop(): void;
+  openProgress(): void;
   openWorld(): void;
   cancelOnline(): void;
   rerender(): void;
@@ -276,6 +278,9 @@ export function lobbyScreen(api: ScreenApi): HTMLElement {
       h("button", { class: "btn ghost block", testid: "play-tutorial", onClick: () => api.playTutorial() }, t("lobby.tutorial")),
     ),
   );
+
+  // daily task, achievements and records
+  inner.append(dailyCard(() => api.openProgress()));
 
   // the shared seasonal world
   inner.append(

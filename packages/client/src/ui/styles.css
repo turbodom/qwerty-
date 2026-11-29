@@ -674,3 +674,15 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
 .battle-log li.bl-info span { color: var(--gold, #d9a946); font-weight: 700; }
 .report-won { color: #f0d38a; margin: 0; }
 .report-lost { color: #ff8a7a; margin: 0; }
+
+/* daily task, achievements, best games */
+.daily-card h2 { margin: 0 0 4px; }
+.daily-card .daily-done { color: #b8e6a0; font-weight: 700; }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ach { display: flex; gap: 6px; align-items: flex-start; padding: 6px; border: 1px solid #3a3020; border-radius: 6px; background: rgba(0, 0, 0, 0.35); opacity: 0.6; }
+.ach.got { opacity: 1; border-color: #d9a946; }
+.ach-ico { font-size: 18px; color: #d9a946; line-height: 1; }
+.ach b { font-size: 13px; }
+.best-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.best-list li b { color: #f0d38a; min-width: 48px; }
+.best-list li small { margin-left: auto; opacity: 0.7; white-space: nowrap; }

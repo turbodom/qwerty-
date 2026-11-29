@@ -26,6 +26,8 @@ export const STORAGE_KEYS = {
   miniMap: "korony-mini-map",
   /** The running tutorial: { gameId, step }. */
   tutorial: "korony-tutorial",
+  /** Achievements, best games and the daily task (game/progress.ts). */
+  progress: "korony-progress-v1",
 } as const;
 
 /** In-memory storage (used as a fallback and in tests). */
