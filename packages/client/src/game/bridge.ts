@@ -4,6 +4,7 @@
  */
 import type { ActiveBattle, GameAction, Seat, SpellId, UnitId } from "@korony/shared";
 import type { ActionResultLike, GameConnection } from "../net/connection";
+import type { BattleReport, LogLine } from "./battleLog";
 
 export interface BattleBarState {
   round: number;
@@ -24,6 +25,9 @@ export interface UiHooks {
   openCastle(): void;
   openSpellbook(ab: ActiveBattle, side: Seat, onPick: (spell: SpellId) => void): void;
   setBattleBar(state: BattleBarState | null): void;
+  openBattleLog(lines: readonly LogLine[]): void;
+  /** Results screen of a finished battle; `foe` is the other side's owner (for unit colours). */
+  showBattleReport(report: BattleReport, foe: string): void;
 }
 
 class Bridge {

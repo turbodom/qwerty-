@@ -93,10 +93,14 @@ export class Director {
       await b.play(u.view, u.events);
       if (gen !== this.generation) return;
       if (b.isOver(u.view)) {
-        await b.showResult(b.won(u.view));
+        const won = b.won(u.view);
+        await b.showResult(won);
         if (gen !== this.generation) return;
+        const { report, foe } = b.report(won);
         this.stopBattle();
         await map.showView(u.view, []);
+        // the game-over screen takes precedence over the results of the last battle
+        if (gen === this.generation && u.view.state.winner === null) bridge.ui?.showBattleReport(report, foe);
       }
     } else {
       await map.showView(u.view, u.events);

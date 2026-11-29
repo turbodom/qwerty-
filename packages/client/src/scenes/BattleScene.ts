@@ -1,13 +1,15 @@
 import Phaser from "phaser";
 import {
   SPELLS, UNITS, activeStack, battleLayoutSeed, canShoot, createBattle, getStack, hexDistance, hexNeighbors,
-  previewAttack, reachable,
+  previewAttack, previewRetaliation, reachable,
 } from "@korony/shared";
 import type {
   ActiveBattle, ArmyStack, Battle, BattleAction, BattleEvent, BattleSide, BattleStack, GameEvent, Hex, PlayerView,
   Seat, SpellId,
 } from "@korony/shared";
 import { sfx } from "../audio";
+import { MAX_LOG_LINES, battleLogLine, battleLosses } from "../game/battleLog";
+import type { BattleReport, LogLine } from "../game/battleLog";
 import { bridge } from "../game/bridge";
 import { mySide, ownerColor } from "../game/helpers";
 import type { ColorKey } from "../gfx/keys";
@@ -117,6 +119,8 @@ export class BattleScene extends Phaser.Scene {
   private lastTarget: number | null = null;
   /** The current fireball already fell on its target (its splash hits on neighbours follow). */
   private fireLanded = false;
+  /** Readable lines of what happened in this battle (shown in the log and the results). */
+  private log: LogLine[] = [];
 
   constructor() {
     super("BattleScene");
@@ -271,7 +275,17 @@ export class BattleScene extends Phaser.Scene {
     lines.forEach((l) => l.destroy());
   }
 
+  /** Outcome, losses of both sides and the log, for the results screen. */
+  report(won: boolean): { report: BattleReport; foe: string } {
+    const losses = this.model ? battleLosses(this.model, this.side) : { mine: [], foe: [] };
+    return { report: { won, ...losses, log: [...this.log] }, foe: this.sides[this.side === 0 ? 1 : 0] };
+  }
+
   // bottom-bar actions
+  openLog(): void {
+    bridge.ui?.openBattleLog([...this.log]);
+  }
+
   defend(): void {
     if (!this.myTurn()) return;
     void this.send({ type: "defend" });
@@ -542,10 +556,14 @@ export class BattleScene extends Phaser.Scene {
         const [x, y] = this.hexCenter(at.c, at.r);
         this.selMark.setPosition(x, y).setVisible(true);
         const p = previewAttack(this.model, s.id, at.id, shoot);
+        const vars = { min: p.minDmg, max: p.maxDmg, kmin: p.minKill, kmax: p.maxKill, count: at.count };
+        const r = shoot ? null : previewRetaliation(this.model, s.id, at.id);
         bridge.hint(
-          t(shoot ? "battle.previewShot" : "battle.previewMelee", {
-            min: p.minDmg, max: p.maxDmg, kmin: p.minKill, kmax: p.maxKill, count: at.count,
-          }),
+          shoot
+            ? t("battle.previewShot", vars)
+            : r
+              ? t("battle.previewMeleeRetal", { ...vars, rmin: r.minKill, rmax: r.maxKill })
+              : t("battle.previewMeleeFree", vars),
         );
         sfx("click");
         return;
@@ -984,6 +1002,11 @@ export class BattleScene extends Phaser.Scene {
 
   private async animate(ev: BattleEvent): Promise<void> {
     const sp = this.speed;
+    const line = battleLogLine(this.model, ev, this.side, this.acting, ev.type === "damage" && ev.source === "retaliation" ? this.lastTarget : null);
+    if (line) {
+      this.log.push(line);
+      if (this.log.length > MAX_LOG_LINES) this.log.shift();
+    }
     switch (ev.type) {
       case "turn": {
         this.acting = ev.stack;

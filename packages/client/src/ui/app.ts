@@ -8,6 +8,7 @@ import { IS_DEV } from "../config";
 import { heroPortraitUrl, unitPicUrl } from "../gfx/artUrls";
 import { bridge } from "../game/bridge";
 import type { BattleBarState, UiHooks } from "../game/bridge";
+import type { BattleReport, LogLine } from "../game/battleLog";
 import { Director } from "../game/director";
 import { mePlayer, myBattle, myHero, objectAtView, otherHeroes, ownerColor, weekDay } from "../game/helpers";
 import { feedbackFromEvents } from "../game/toasts";
@@ -28,6 +29,7 @@ import { levelUpPanel } from "./panels/levelup";
 import { confirmPanel, menuPanel, resultPanel } from "./panels/misc";
 import { questsPanel } from "./panels/quests";
 import { logPanel } from "./panels/log";
+import { battleLogPanel, battleReportPanel } from "./panels/battle";
 import { MapTools } from "./mapTools";
 import { Coach } from "./coach";
 import { TUTORIAL_MAP } from "../game/tutorial";
@@ -673,6 +675,7 @@ export class App implements AppApi, ScreenApi, UiHooks {
             t("bar.magic"),
           ),
           h("button", { class: "btn ghost", testid: "bar-auto", onClick: () => { this.closeSpellbook(); battle()?.auto(); } }, t("bar.auto")),
+          h("button", { class: "btn ghost", testid: "bar-log", onClick: () => { this.closeSpellbook(); battle()?.openLog(); } }, t("bar.battleLog")),
           h("span", { class: "round", testid: "round" }, t("bar.round", { n: bb.round })),
         ),
       );
@@ -862,6 +865,14 @@ export class App implements AppApi, ScreenApi, UiHooks {
     const factory = spellbookPanel(ab, side, onPick);
     this.spellbookFactory = factory;
     this.openPanel(factory);
+  }
+
+  openBattleLog(lines: readonly LogLine[]): void {
+    this.openPanel(battleLogPanel(lines));
+  }
+
+  showBattleReport(report: BattleReport, foe: string): void {
+    this.openPanel(battleReportPanel(report, foe));
   }
 
   setBattleBar(state: BattleBarState | null): void {
