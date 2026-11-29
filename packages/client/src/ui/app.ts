@@ -29,6 +29,7 @@ import { byId, clear, h } from "./dom";
 import { castlePanel } from "./panels/castle";
 import { armyChips, heroPanel } from "./panels/hero";
 import { levelUpPanel } from "./panels/levelup";
+import { siteChoicePanel } from "./panels/siteChoice";
 import { confirmPanel, menuPanel, resultPanel } from "./panels/misc";
 import { questsPanel } from "./panels/quests";
 import { logPanel } from "./panels/log";
@@ -86,6 +87,8 @@ export class App implements AppApi, ScreenApi, UiHooks {
   private currentView: PlayerView | null = null;
   private panel: PanelFactory | null = null;
   private battleBar: BattleBarState | null = null;
+  /** The site offer already shown (so it opens once). */
+  private seenSiteChoice: string | undefined;
   private currentUser: User | null = null;
   private pi: "checking" | "available" | "unavailable" = inPiEnvironment() ? "checking" : "unavailable";
   private shopItems: readonly ShopItem[] = SHOP_ITEMS;
@@ -548,6 +551,11 @@ export class App implements AppApi, ScreenApi, UiHooks {
       this.openPanel(resultPanel(won));
       return;
     }
+
+    // a wanderer or an altar asks the player to choose
+    const siteChoice = me?.siteChoice;
+    if (siteChoice && siteChoice !== this.seenSiteChoice && !inBattle && !this.panel) this.openPanel(siteChoicePanel);
+    this.seenSiteChoice = siteChoice;
 
     const choices = me?.levelChoices.length ?? 0;
     if (choices > this.seenLevelChoices && !inBattle && (!this.panel || this.panel === heroPanel)) {

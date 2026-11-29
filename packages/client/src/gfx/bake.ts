@@ -5,7 +5,7 @@
 import { ARTIFACTS, UNITS } from "@korony/shared";
 import type { ArtifactId, UnitId } from "@korony/shared";
 import {
-  BANNER_COLORS, COLORS, UNIT_ICON, drawArt, drawCamp, drawCastle, drawChest, drawShrine, drawWell, drawFlagman, drawMine, drawRock, drawTerrainTile,
+  BANNER_COLORS, COLORS, UNIT_ICON, drawArt, drawCamp, drawCastle, drawChest, drawShrine, drawWell, drawWanderer, drawAltar, drawWatchtower, drawFlagman, drawMine, drawRock, drawTerrainTile,
   hexPath, unitIcon, upgradedMarker,
 } from "./draw";
 import type { TerrainChar } from "./draw";
@@ -73,11 +73,17 @@ export function bakeChest(scale: number): Baked {
   return bake({ x0: -11, y0: -10, x1: 11, y1: 10 }, scale, (ctx) => drawChest(ctx, 0, 0));
 }
 
-/** Map sites: shrine, well and a mercenary camp (full or emptied this week). */
-export function bakeSite(kind: "shrine" | "well" | "camp" | "campEmpty", scale: number): Baked {
-  return bake({ x0: -18, y0: -22, x1: 19, y1: 16 }, scale, (ctx) => {
+export type SiteTex = "shrine" | "well" | "camp" | "campEmpty" | "wanderer" | "wandererGone" | "altar" | "altarUsed" | "watchtower";
+
+/** Map sites: shrine, well, a mercenary camp (full or emptied this week), wanderer, altar and watchtower. */
+export function bakeSite(kind: SiteTex, scale: number): Baked {
+  const tall = kind === "wanderer" || kind === "wandererGone" || kind === "altar" || kind === "altarUsed" || kind === "watchtower";
+  return bake({ x0: -18, y0: tall ? -31 : -22, x1: 19, y1: 16 }, scale, (ctx) => {
     if (kind === "shrine") drawShrine(ctx, 0, 0);
     else if (kind === "well") drawWell(ctx, 0, 0);
+    else if (kind === "wanderer" || kind === "wandererGone") drawWanderer(ctx, 0, 0, kind === "wandererGone");
+    else if (kind === "altar" || kind === "altarUsed") drawAltar(ctx, 0, 0, kind === "altarUsed");
+    else if (kind === "watchtower") drawWatchtower(ctx, 0, 0);
     else drawCamp(ctx, 0, 0, kind === "campEmpty");
   });
 }

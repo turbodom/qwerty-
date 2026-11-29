@@ -137,6 +137,8 @@ const valley: MapDef = {
     { kind: "monster", x: 11, y: 10, army: [{ unit: "skeleton", count: 18 }] },
     { kind: "monster", x: 4, y: 11, army: [{ unit: "wolf", count: 8 }] },
     { kind: "monster", x: 9, y: 5, army: [{ unit: "wolf", count: 20 }] },
+    { kind: "site", x: 1, y: 12, site: "wanderer" },
+    { kind: "site", x: 12, y: 3, site: "wanderer" },
   ],
 };
 

@@ -695,3 +695,4 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
 .camp-mark { width: 22px; text-align: center; color: #d9a946; font-weight: 700; }
 .camp-intro { font-style: italic; line-height: 1.45; }
 .day-limit { color: #ff9a8a; }
+.market-row img { width: 34px; height: 34px; object-fit: contain; }

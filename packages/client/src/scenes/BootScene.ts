@@ -97,6 +97,8 @@ export class BootScene extends Phaser.Scene {
       const site = this.pic(k === "campEmpty" ? "site-camp-empty" : `site-${k}`);
       this.add1(TEX[k], site ? paintSite(site, MAP_K) : bakeSite(k, MAP_K));
     }
+    // sites without painted art yet: drawn
+    for (const k of ["wanderer", "wandererGone", "altar", "altarUsed", "watchtower"] as const) this.add1(TEX[k], bakeSite(k, MAP_K));
     for (const id of ARTIFACT_IDS) {
       const art = this.pic(`art-${id}`);
       this.add1(artKey(id), art ? paintArtifact(art, MAP_K) : bakeArt(id, MAP_K));

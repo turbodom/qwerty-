@@ -34,6 +34,7 @@ const EN_BUILDINGS: Record<BuildingId, { name: string; desc: string }> = {
   forge: { name: "Forge", desc: "lets you upgrade units" },
   tavern: { name: "Tavern", desc: "lets you hire a second hero" },
   warehouse: { name: "Warehouse", desc: "+2 metal and +1 crystal a day" },
+  market: { name: "Market", desc: "trade gold for metal and crystals and back" },
   fort: { name: "Fort", desc: "+50% creature growth, the garrison grows twice as fast" },
   citadel: { name: "Citadel", desc: "another +50% creature growth and +500 gold a day" },
 };
@@ -252,6 +253,15 @@ export function countLabel(hint: string): string {
 /** Exact Russian messages of the engine (action errors, toasts) and the match server. */
 const EN_MESSAGES: Record<string, string> = {
   "Сначала закончите бой": "Finish the battle first",
+  "Странник уже ушёл своей дорогой.": "The wanderer has gone his way.",
+  "Алтарь пуст.": "The altar is empty.",
+  "Странник предлагает выбор.": "The wanderer offers a choice.",
+  "Алтарь сокровищ ждёт подношения.": "The altar of treasures awaits an offering.",
+  "С башни видно далеко вокруг.": "From the tower you see far around.",
+  "Алтарю нечего предложить": "The altar has nothing to offer",
+  "Здесь нечего выбирать": "There is nothing to choose here",
+  "Сначала постройте рынок": "Build a market first",
+  "Не хватает ресурса": "Not enough of this resource",
   // Seasonal Wasteland
   "Вы уже в Пустоши": "You are already in the Wasteland",
   "Неизвестная фракция": "Unknown faction",
@@ -382,6 +392,8 @@ const EN_PATTERNS: readonly [RegExp, (m: RegExpMatchArray) => string | null][] =
   [/^Героев не больше (\d+)$/, (m) => `At most ${m[1] ?? ""} heroes`],
   [/^В таверне нанят герой (.+)\. Он ждёт у замка\.$/, (m) => `${m[1] ?? ""} joins you from the tavern and waits next to the castle.`],
   [/^(.+) вернулся в замок$/, (m) => `${m[1] ?? ""} is back in the castle`],
+  [/^Странник: \+([\d\s ]+) золота$/, (m) => `Wanderer: +${(m[1] ?? "").trim()} gold`],
+  [/^Странник: \+(\d+) опыта$/, (m) => `Wanderer: +${m[1] ?? ""} experience`],
   [/^До конца миссии дней: (\d+)$/, (m) => `Days left in the mission: ${m[1] ?? ""}`],
   [/^(.+): поражение\. Срок миссии \((\d+) дней\) истёк\.$/, (m) => `${m[1] ?? ""}: defeat. The mission's ${m[2] ?? ""} days are over.`],
   [/^Некромантия: поднято скелетов (\d+)$/, (m) => `Necromancy: ${m[1] ?? ""} skeletons raised`],

@@ -386,6 +386,11 @@ export function generateMap(seed: number, size: MapSize): MapDef {
     [0.26, 0.46, "camp"],
     ...Array.from({ length: Math.round(scale) }, (): [number, number, SiteId] => [0.3, 0.49, "shrine"]),
     ...Array.from({ length: Math.max(0, Math.round(scale) - 1) }, (): [number, number, SiteId] => [0.2, 0.45, "well"]),
+    // choices and a view: a wanderer near home, a watchtower and an altar of treasures further out
+    [0.14, 0.38, "wanderer"],
+    ...Array.from({ length: Math.round(scale) }, (): [number, number, SiteId] => [0.28, 0.48, "wanderer"]),
+    [0.2, 0.42, "watchtower"],
+    [0.36, 0.5, "altar"],
   ];
   for (const [lo, hi, site] of sites) {
     const p = spot(lo, hi, 2);

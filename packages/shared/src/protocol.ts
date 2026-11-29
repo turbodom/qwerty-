@@ -3,6 +3,7 @@ import { UNIT_IDS } from "./data/units";
 import { BUILDING_IDS } from "./data/buildings";
 import { ARTIFACT_IDS, SLOTS } from "./data/artifacts";
 import { SPELL_IDS } from "./data/spells";
+import { RESOURCE_IDS } from "./data/rules";
 
 export type ClientMessage = { t: "action"; action: GameAction; seq: number };
 
@@ -114,6 +115,13 @@ export function isGameAction(x: unknown): x is GameAction {
       return hasKeys(x, ["type", "slot"]) && isOneOf(x["slot"], SLOT_IDS);
     case "chooseSkill":
       return hasKeys(x, ["type", "index"]) && (x["index"] === 0 || x["index"] === 1);
+    case "siteChoice":
+      return hasKeys(x, ["type", "option"]) && (x["option"] === 0 || x["option"] === 1);
+    case "trade":
+      return (
+        hasKeys(x, ["type", "res", "amount"], ["sell"]) &&
+        isOneOf(x["res"], RESOURCE_IDS) && isInt(x["amount"], 1, 100) && (x["sell"] === undefined || typeof x["sell"] === "boolean")
+      );
     case "battle":
       return hasKeys(x, ["type", "action"]) && isBattleAction(x["action"]);
     default:
