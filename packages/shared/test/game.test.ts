@@ -6,7 +6,7 @@ import {
   ARTIFACT_IDS, BUILDING_IDS, SKILLS, SKILL_IDS, SLOTS, START_GROWTH, UNIT_IDS,
   activeStack, applyAction, battleOf, chooseAiBattleAction, createGame, createRng, eventsForPlayer, forceEndDay,
   effectiveStat, getPlayer, heroCastle, heroMana, heroSpecOf, heroSpells, maxMana, openSkills, humanPlayers, income, isExplored, isInBattle, maxMovement, planAiMove, playerHero,
-  playerView, reveal,
+  playerView, reveal, MISSIONS, nextMission,
 } from "../src";
 
 // ================= helpers =================
@@ -890,5 +890,36 @@ describe("visibility mid-game", () => {
     expect(battleEvents.some((e) => e.type === "battle")).toBe(true);
     expect(eventsForPlayer(s, "p1", battleEvents).some((e) => e.type === "battle" || e.type === "battleEnd")).toBe(false);
     expect(eventsForPlayer(s, "p0", battleEvents).some((e) => e.type === "battleEnd")).toBe(true);
+  });
+});
+
+describe("campaign missions", () => {
+  it("every mission builds a playable game with its rules and start bonuses", () => {
+    for (const m of MISSIONS) {
+      const plain = createGame({ id: "g", mapId: m.mapId, seed: m.seed, aiLevel: m.aiLevel, players: [HUMAN, AI1] });
+      const s = createGame({ id: "g", mapId: m.mapId, seed: m.seed, aiLevel: m.aiLevel, mission: m.id, players: [HUMAN, AI1] });
+      expect(s.mission).toBe(m.id);
+      expect(s.dayLimit).toBe(m.dayLimit);
+      expect(s.players[0]!.gold).toBe(plain.players[0]!.gold + (m.bonusGold ?? 0));
+      expect(s.players[1]!.gold).toBe(plain.players[1]!.gold + (m.aiGold ?? 0));
+      const army = (st: GameState): number => st.heroes["h0"]!.army.reduce((n, a) => n + a.count, 0);
+      expect(army(s)).toBe(army(plain) + (m.bonusArmy ?? []).reduce((n, a) => n + a.count, 0));
+    }
+    expect(nextMission("border")?.id).toBe("deadlands");
+    expect(nextMission("throne")).toBeUndefined();
+  });
+
+  it("the human loses when the day limit passes, with a countdown before it", () => {
+    const s = createGame({ id: "g", mapId: "valley", seed: 1, mission: "deadlands", players: [HUMAN, AI1] });
+    s.dayLimit = 3;
+    const r1 = applyAction(s, "p0", { type: "endDay" });
+    expect(s.day).toBe(2);
+    expect(r1.events.some((e) => e.type === "toast" && /До конца миссии дней: 2/.test(e.text))).toBe(true);
+    applyAction(s, "p0", { type: "endDay" });
+    expect(s.winner).toBeNull();
+    applyAction(s, "p0", { type: "endDay" });
+    expect(s.day).toBe(4);
+    expect(s.players[0]!.defeated).toBe(true);
+    expect(s.winner).toBe("p1");
   });
 });

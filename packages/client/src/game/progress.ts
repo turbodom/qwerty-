@@ -2,8 +2,8 @@
  * The player's progress on this device: achievements, the best games table and the daily task.
  * Stored as JSON in localStorage; every function takes the progress and returns what changed, so it is easy to test.
  */
-import { QUESTS } from "@korony/shared";
-import type { PlayerView } from "@korony/shared";
+import { MISSIONS, QUESTS, isMissionId } from "@korony/shared";
+import type { MissionId, PlayerView } from "@korony/shared";
 import { STORAGE_KEYS, readJson, writeJson } from "../storage";
 import type { BattleReport } from "./battleLog";
 
@@ -55,6 +55,8 @@ export interface Progress {
   /** Days in a row with the daily task done, and the last such day. */
   streak: number;
   lastDone: string;
+  /** Campaign missions won. */
+  missions: MissionId[];
 }
 
 /** The best games table keeps this many. */
@@ -76,7 +78,7 @@ export function dailyFor(date: string): DailyId {
 export function emptyProgress(date: string): Progress {
   return {
     v: 1, battlesWon: 0, gamesWon: 0, gamesPlayed: 0, got: {}, best: [],
-    daily: { date, id: dailyFor(date), n: 0, done: false }, streak: 0, lastDone: "",
+    daily: { date, id: dailyFor(date), n: 0, done: false }, streak: 0, lastDone: "", missions: [],
   };
 }
 
@@ -94,6 +96,7 @@ export function normalizeProgress(raw: unknown, date: string): Progress {
     best: Array.isArray(p.best) ? p.best.slice(0, BEST_GAMES) : [],
     streak: Number(p.streak) || 0,
     lastDone: typeof p.lastDone === "string" ? p.lastDone : "",
+    missions: Array.isArray(p.missions) ? p.missions.filter(isMissionId) : [],
   };
   if (p.daily && p.daily.date === date) out.daily = { ...p.daily };
   return out;
@@ -183,6 +186,7 @@ export function recordGame(p: Progress, view: PlayerView, won: boolean, date: st
     if (s.day <= FAST_WIN_DAYS) grant(p, "fastWin", date, out);
     if (ai === "hard") grant(p, "hardWin", date, out);
     daily = addDaily(p, "winGame", 1, date);
+    if (s.mission && !p.missions.includes(s.mission)) p.missions.push(s.mission);
   }
   if (p.gamesPlayed >= 10) grant(p, "games10", date, out);
   const rec: GameRecord = { won, days: s.day, level, ai, map: s.mapId, score: gameScore(won, s.day, level, ai), date };
@@ -197,4 +201,11 @@ export function loadProgress(now = new Date()): Progress {
 
 export function saveProgress(p: Progress): void {
   writeJson(STORAGE_KEYS.progress, p);
+}
+
+/** A mission is open when it is the first one or the one before it is won. */
+export function missionOpen(p: Progress, id: MissionId): boolean {
+  const i = MISSIONS.findIndex((m) => m.id === id);
+  const prev = i > 0 ? MISSIONS[i - 1] : undefined;
+  return i === 0 || (!!prev && p.missions.includes(prev.id));
 }

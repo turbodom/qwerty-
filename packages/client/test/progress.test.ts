@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createGame, playerView } from "@korony/shared";
 import type { BattleReport } from "../src/game/battleLog";
 import {
-  BEST_GAMES, DAILY_GOAL, dailyFor, emptyProgress, gameScore, normalizeProgress, recordBattle, recordGame,
+  BEST_GAMES, DAILY_GOAL, dailyFor, emptyProgress, gameScore, missionOpen, normalizeProgress, recordBattle, recordGame,
 } from "../src/game/progress";
 
 const report = (won: boolean, myLoss: number, kills: number): BattleReport => ({
@@ -59,5 +59,20 @@ describe("progress", () => {
     const p = normalizeProgress(JSON.parse(JSON.stringify(old)), "2026-11-29");
     expect(p.battlesWon).toBe(7);
     expect(p.daily.date).toBe("2026-11-29");
+  });
+});
+
+describe("campaign progress", () => {
+  it("opens missions one by one and remembers won missions", () => {
+    const p = emptyProgress("2026-11-29");
+    expect(missionOpen(p, "border")).toBe(true);
+    expect(missionOpen(p, "deadlands")).toBe(false);
+    const v = view(20);
+    v.state.mission = "border";
+    recordGame(p, v, true, "2026-11-29");
+    expect(p.missions).toEqual(["border"]);
+    expect(missionOpen(p, "deadlands")).toBe(true);
+    expect(missionOpen(p, "throne")).toBe(false);
+    expect(normalizeProgress({ ...p, missions: ["border", "bogus"] }, "2026-11-29").missions).toEqual(["border"]);
   });
 });

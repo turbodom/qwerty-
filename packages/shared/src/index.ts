@@ -13,6 +13,7 @@ export * from "./data/shop";
 export * from "./data/growth";
 export * from "./data/rules";
 export * from "./data/sites";
+export * from "./data/campaign";
 export * from "./maps";
 export * from "./mapgen";
 export * from "./hero";

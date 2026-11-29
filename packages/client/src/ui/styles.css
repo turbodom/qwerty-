@@ -686,3 +686,12 @@ ol.wlist li > span:first-child::before { content: counter(row) ". "; color: var(
 .best-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
 .best-list li b { color: #f0d38a; min-width: 48px; }
 .best-list li small { margin-left: auto; opacity: 0.7; white-space: nowrap; }
+
+/* campaign */
+.campaign-card h2 { margin: 0 0 4px; }
+.camp-list { display: grid; gap: 6px; }
+.camp-btn { display: flex; align-items: center; gap: 8px; text-align: left; }
+.camp-btn.won { border-color: #d9a946; }
+.camp-mark { width: 22px; text-align: center; color: #d9a946; font-weight: 700; }
+.camp-intro { font-style: italic; line-height: 1.45; }
+.day-limit { color: #ff9a8a; }

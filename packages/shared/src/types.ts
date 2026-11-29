@@ -1,3 +1,4 @@
+import type { MissionId } from "./data/campaign";
 import type { ArtifactId, SlotId } from "./data/artifacts";
 import type { BuildingId } from "./data/buildings";
 import type { QuestId } from "./data/quests";
@@ -112,6 +113,10 @@ export interface GameState {
   aiLevel?: AiLevel;
   /** Event of the current week (absent: a plain week, also in old saves). */
   week?: WeekEventId;
+  /** Campaign mission this game plays (absent: a free game). */
+  mission?: MissionId;
+  /** The humans must win by the end of this day; after it every human still playing loses. */
+  dayLimit?: number;
 }
 
 export interface PlayerLoadout { startArtifact?: ArtifactId; startGold?: number; banner?: string }
